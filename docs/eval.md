@@ -4,8 +4,9 @@ Kill tests for the first 30 minutes. Fail a floor → drop or narrow the idea as
 
 ## 1. Stress accuracy
 
-- **Probe:** 10 unseen homograph sentences.
-- **Gold:** A native speaker writes the correct marks first.
+- **Probe:** 10 unseen homograph sentences, sampled from the TDR test benchmark (`data/benchmark.jsonl` in github.com/thelionlies/tdr-evals, field `bare_sentence`). Prefer TDR's workable homographs so both variants appear.
+- **Gold:** TDR's `sentence` field, checked by a native speaker before the run. Speaker's call wins on disagreement.
+- **Prior:** zero-shot Llama-3.1-8B and SEA-LION-8B score below TDR's majority baseline (arXiv 2610.17597). Frontier LLMs untested. Before dropping, try the fallbacks in `docs/architecture.md` (Stress model).
 - **Floor:** LLM must get **8 of 10**, or drop the idea.
 - **Follow-on:** If the native speaker rejects any AI stress mark in those 10, cut live typing and demo from logged runs only (see kill test 3).
 
@@ -13,6 +14,8 @@ Kill tests for the first 30 minutes. Fail a floor → drop or narrow the idea as
 
 - **Probe:** Blind Filipino listener hears 5 stress pairs.
 - **Rule:** Same SapinSapin voice for default and Diin.
+- **Voice:** Orpheus (`orpheus-3b-0.1-pretrained-char-pld-fil`) on a GPU — the only SapinSapin voice trained on stress-marked text. SpeechT5 respelling is a side probe; expect it to fail (see `docs/research.md`).
+- **Prior:** TDR's check on MOSS-TTS (not SapinSapin) cut homograph mispronunciation from 35.7% to 12.4% with restored marks.
 - **Floor:** Default must miss at least **3** that Diin fixes, or drop the idea.
 - Decides whether respelling / tuldik actually moves the voice.
 
