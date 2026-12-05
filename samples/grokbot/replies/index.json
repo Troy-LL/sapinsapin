@@ -1,0 +1,37 @@
+[
+  {
+    "file": "samples/grokbot/replies/01-kumusta.wav",
+    "text": "Kumusta ka na? Kamusta ang araw mo?",
+    "model": "halohalo/tts-fil",
+    "voice": "FIL_0078",
+    "bytes": 135212
+  },
+  {
+    "file": "samples/grokbot/replies/02-kailangan.wav",
+    "text": "Sige, naiintindihan ko. Sabihin mo lang kung ano ang kailangan mo.",
+    "model": "halohalo/tts-fil",
+    "voice": "FIL_0078",
+    "bytes": 229420
+  },
+  {
+    "file": "samples/grokbot/replies/03-bukas.wav",
+    "text": "Bukas tayo aalis, ha? Ayos lang ba sa iyo?",
+    "model": "halohalo/tts-fil",
+    "voice": "FIL_0078",
+    "bytes": 172076
+  },
+  {
+    "file": "samples/grokbot/replies/04-salamat.wav",
+    "text": "Salamat sa paghihintay. Heto na ang sagot ko.",
+    "model": "halohalo/tts-fil",
+    "voice": "FIL_0078",
+    "bytes": 184364
+  },
+  {
+    "file": "samples/grokbot/replies/05-tingnan.wav",
+    "text": "Sandali lang, titingnan ko muna iyan para sa iyo.",
+    "model": "halohalo/tts-fil",
+    "voice": "FIL_0078",
+    "bytes": 176172
+  }
+]
