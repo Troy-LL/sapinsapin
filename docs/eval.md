@@ -14,11 +14,11 @@ Kill tests for the first 30 minutes. Fail a floor → drop or narrow the idea as
 
 - **Probe:** Blind Filipino listener hears 5 stress pairs.
 - **Rule:** Same SapinSapin voice for default and Diin.
-- **Voices:** run both arms; each arm compares Default and Diin within one voice.
-  - **Arm A, SpeechT5 respelling (any CPU laptop, T+0:05):** `python scripts/kill_test_voice.py` writes Default, `pi-TO`, and `piTO` variants for 5 pairs from `speecht5_tts-fsc` with the FSC-mean x-vector, about 0.3 s per clip. Prior: likely inert (English tokenizer; training text never used capitals for stress; see `docs/research.md`), but it is the cheapest test.
-  - **Arm B, Orpheus tuldik (GPU laptop only):** `orpheus-3b-0.1-pretrained-char-pld-fil`, Default = unmarked text, Diin = NFC tuldik, same speaker label. The only SapinSapin voice trained on stress-marked text. ~2.7 min/sentence on CPU, so 10 clips without a GPU take about 27 min; skip the arm if no GPU.
+- **Voice:** SpeechT5 on CPU (decision 002). `python scripts/kill_test_voice.py` writes Default, `pi-TO`, and `piTO` variants for 5 pairs from `speecht5_tts-fsc` (PyTorch reference for the ONNX export) with the FSC-mean x-vector, about 0.3 s per clip, at T+0:05.
+- **Risk:** respelling may be inert. The tokenizer is SpeechT5's English one and the training text never used capitals for stress (see `docs/research.md`).
+- **Fallback only if SpeechT5 fails:** Orpheus (`orpheus-3b-0.1-pretrained-char-pld-fil`, CC-BY-NC) with NFC tuldik, Default and Diin on the same speaker label. Needs a GPU in practice (~2.7 min/sentence on CPU), so it is optional and not a demo dependency.
 - **Prior:** TDR's check on MOSS-TTS (not SapinSapin) cut homograph mispronunciation from 35.7% to 12.4% with restored marks.
-- **Floor:** in at least one arm, Default must miss at least **3** that Diin fixes, or drop the idea. The demo uses the passing arm's voice for both buttons.
+- **Floor:** Default must miss at least **3** that Diin fixes. If SpeechT5 misses the floor and nobody can run Orpheus, drop the idea.
 - Decides whether respelling or tuldik actually moves the voice.
 - Shuffle and rename clips before the listener hears them.
 

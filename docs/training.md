@@ -34,7 +34,10 @@ Limits: Wiktionary lists roots. Affixed forms (`nabuhay`, `kabataan`) miss looku
 
 ## 2. Voice side
 
-### SpeechT5 (`sapinsapin/speecht5_tts-fsc`, MIT, CPU)
+### SpeechT5 (primary voice, MIT, CPU)
+
+- Demo runtime: [`sapinsapin/speecht5_tts-fsc-ONNX`](https://huggingface.co/sapinsapin/speecht5_tts-fsc-ONNX) (Transformers.js, CPU or browser; int8 files about 229 MB). PyTorch reference: `sapinsapin/speecht5_tts-fsc`, used by `scripts/kill_test_voice.py`. We have run the PyTorch path, not the ONNX one yet.
+- Same voice for Default and Diin.
 
 - Our check: vocab (81 tokens) includes ASCII letters in both cases, `é ê æ œ`, and `! " ' ( ) , - . / : ; ? [ ] { }`. `á à â í ó ú ô` become `<unk>` and are dropped. `pitó` is read as `pit`, `buháy` as `buhy`.
 - Rule: the adapter strips every tuldik before SpeechT5, then respells only words Diin changed.
@@ -42,13 +45,13 @@ Limits: Wiktionary lists roots. Affixed forms (`nabuhay`, `kabataan`) miss looku
 - Second format to test: capitals only (`piTO`). `scripts/kill_test_voice.py` writes both.
 - Glottal stop (`batà`, `punô`): no form chosen yet. FSC transcripts carry no glottal marks, so any symbol is a guess. Kill test 2 can add a variant (trailing `'` or `-`) if the first two formats move stress.
 - Speaker: the mean x-vector of FSC read clips (how halohalo made the card samples). PLD x-vectors from halohalo made the same model stop early in our test.
-- Our run (CPU, 4 cores): about 0.3 s per short sentence. Whisper round-trip of short 4 to 5 word lines is often partial; the card's 6-word sample line round-trips exactly. Nobody has listened for stress yet. Counter-evidence ([research.md](research.md)): the tokenizer is SpeechT5's English one and FSC transcripts use capitals only word-initially (28 of 600 sampled), never for stress, so respelling may be inert. Kill test 2 arm A decides.
+- Our run (CPU, 4 cores): about 0.3 s per short sentence. Whisper round-trip of short 4 to 5 word lines is often partial; the card's 6-word sample line round-trips exactly. Nobody has listened for stress yet. Counter-evidence ([research.md](research.md)): the tokenizer is SpeechT5's English one and FSC transcripts use capitals only word-initially (28 of 600 sampled), never for stress, so respelling may be inert. This is the main stated risk; kill test 2 decides.
 
-### Orpheus (`orpheus-3b-0.1-pretrained-char-pld-fil`, CC-BY-NC, GPU)
+### Orpheus (optional fallback, CC-BY-NC, GPU)
 
 - Pass tuldik through. The char frontend lowercases, drops punctuation except `'`, keeps accented letters.
-- Needs the halohalo prompt framing (`frontend_text(text, "char")`, SNAC decode). Base weights are 6.63 GB in bf16, so only the GPU laptop tries it.
-- Kill test 2 arm B: the only SapinSapin voice trained on stress-marked text (PLD), so the most likely to respond. ~2.7 min/sentence on CPU; GPU only in practice. Same-voice rule applies: Default and Diin both on Orpheus. Input must be NFC (decomposed accents are not `\w` and get stripped).
+- Needs the halohalo prompt framing (`frontend_text(text, "char")`, SNAC decode). Base weights are 6.63 GB in bf16, so it needs a GPU in practice.
+- Tried only if SpeechT5 respelling fails kill test 2, and only if someone has a GPU. Not a demo dependency. It is the only SapinSapin voice trained on stress-marked text (PLD). ~2.7 min/sentence on CPU. Same-voice rule applies: Default and Diin both on Orpheus. Input must be NFC (decomposed accents are not `\w` and get stripped).
 
 ### Fine-tuning SpeechT5 on stress-annotated text
 
@@ -93,7 +96,7 @@ Every native correction to an AI mark is also logged as a labeled example. After
 ## 4. Eval tie-in ([eval.md](eval.md))
 
 - Kill test 1 (stress, floor 8 of 10): 10 unseen sentences from the TDR test benchmark, gold checked by the native speaker (their call wins), who may swap in own sentences for words TDR lacks (`pito`, `aso`). The stress owner does not see them first. Run steps 1 to 6 above.
-- Kill test 2 (audible fix, Default must miss at least 3 that Diin fixes in at least one arm): arm A is `scripts/kill_test_voice.py` (SpeechT5 respelling, CPU); arm B is Orpheus with tuldik (GPU). A blind Filipino listener picks the meaning heard.
+- Kill test 2 (audible fix, Default must miss at least 3 that Diin fixes): `scripts/kill_test_voice.py` (SpeechT5 respelling, CPU) first; Orpheus with tuldik only as fallback if it fails. A blind Filipino listener picks the meaning heard.
 - Results land in `evals/` with date, input, marks, and scores.
 
 ## After the event

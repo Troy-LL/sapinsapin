@@ -19,13 +19,14 @@ Checked 2026-12-05 against model cards, tokenizers, and halohalo source. Evidenc
 
 | Voice | Input form | Saw stress marks in training? | Notes |
 | --- | --- | --- | --- |
-| Orpheus (`orpheus-3b-0.1-pretrained-char-pld-fil`) | Tuldik marks directly, **NFC** (precomposed á/à/â) | Yes, PLD marks stress on ~⅓ of words | Most likely to respond to tuldik. halohalo `frontend_text(text, "char")`: lowercases, strips everything but letters/digits/space/`'` (commas, hyphens, periods dropped), spells out by character. GPU required; ~2.7 min/sentence on CPU. No live endpoint; Space only plays pre-rendered clips. CC-BY-NC. |
+| **Primary:** SpeechT5 (`speecht5_tts-fsc-ONNX` for CPU/browser, `speecht5_tts-fsc` PyTorch reference) | Strip tuldik, then respell, e.g. `bu-HAY`, `pi-TO` | No | See SpeechT5 row below. Same voice for Default and Diin. |
+| Optional fallback: Orpheus (`orpheus-3b-0.1-pretrained-char-pld-fil`) | Tuldik marks directly, **NFC** (precomposed á/à/â) | Yes, PLD marks stress on ~⅓ of words | Only if SpeechT5 fails kill test 2; not a demo dependency. halohalo `frontend_text(text, "char")`: lowercases, strips everything but letters/digits/space/`'` (commas, hyphens, periods dropped), spells out by character. GPU required; ~2.7 min/sentence on CPU. No live endpoint; Space only plays pre-rendered clips. CC-BY-NC. |
 | SpeechT5 (`speecht5_tts-fsc`, PLD Space) | Strip tuldik, then respell, e.g. `bu-HAY`, `pi-TO` | No | Unchanged English char tokenizer: no á/à/â/í/ó/ú/ô (has é/ê); unknown characters are dropped, so `pitó` reads as `pit`. PLD accents became `<unk>` in training. FSC text has capitals only word-initially (28 of 600 sampled transcripts) and never as stress, so respelling may be inert. Space labels the PLD voices "retired". Runs on any CPU laptop with the FSC-mean x-vector (`scripts/kill_test_voice.py`), so it is tested first. |
 | Outside backup (Meta, not SapinSapin) | `facebook/mms-tts-tgl` | No | Vocab is lowercase a–z, ñ, `-`, `'`, no accented vowels. Respelling only. CC-BY-NC; same same-voice rule. |
 
 Live SpeechT5 options: local public `speecht5_tts-fsc` (laptop CPU, or `speecht5_tts-fsc-ONNX` in browser), or halohalo Space `/synthesize` (private PLD models, free CPU, serial, ~10–20s). halohalo `serving/tts-ws` notes: unreliable stop token (split at clause boundaries), seconds of leading noise (trim per segment).
 
-Untested: whether respelling moves SpeechT5 or tuldik moves Orpheus. Kill test 2 tries both.
+Untested: whether respelling moves SpeechT5. Kill test 2 decides; Orpheus is tried only if it fails.
 
 ## Stress model
 

@@ -15,10 +15,10 @@ Notes:
 - Orpheus input must be **NFC** (precomposed). Decomposed U+0301 is not `\w` in Python and would be stripped.
 - Orpheus speaker = label, not clone; speaker similarity 0.36. Same-voice rule still holds (same label both runs).
 - Space pre-renders Orpheus clips only ("Compare voices" tab). No live Orpheus endpoint exists.
-- `speecht5_tts-fsc-ONNX` exists (transformers.js) → could run SpeechT5 in browser. Doesn't fix the stress problem.
+- `speecht5_tts-fsc-ONNX` exists (transformers.js) → SpeechT5 on CPU or in browser. It is the primary Diin voice (decision 002, 2026-12-05). Doesn't fix the stress problem by itself; Diin respells.
 - halohalo `serving/tts-ws` = SpeechT5 PLD WebSocket server (fil/ceb/hil) built for Agora. Gotchas it documents: unreliable stop token (split only at clause boundaries), seconds of leading noise (trim per segment).
 
-**Implication:** kill test 2 runs two arms. Arm A, SpeechT5 respelling, is likely to fail but costs seconds on any laptop. Arm B, Orpheus tuldik, is the stronger bet but needs a GPU and `finetune_orpheus.py` + SNAC decode from halohalo. Pre-render demo lines; a live Orpheus judge sentence needs a warm GPU.
+**Decision (Troy, 2026-12-05):** SpeechT5 on CPU is the Diin voice, with stress applied by respelling (`pitó` → `pi-TO`). The evidence above stays as the stated risk: respelling may be inert. Kill test 2 tests SpeechT5 respelling first. Orpheus, the stronger bet on evidence, is an optional fallback only if that fails; it needs a GPU and `finetune_orpheus.py` + SNAC decode from halohalo, and is not a demo dependency.
 
 ## 2. Stress prediction: prior work says zero-shot is bad
 
