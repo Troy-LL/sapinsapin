@@ -74,7 +74,7 @@ Headphones on. This is the eight-line sheet: read Meaning, then Default, A, B, a
 PYTHONPATH=. .venv/bin/python scripts/phonetics_server.py
 ```
 
-Open the printed link on this laptop, or the same Wi-Fi link on a phone. Type your name. Leave Backend on local. The clips in `samples/phonetics/` are already rendered with Filipino `FIL_0078`, so Play does not download SpeechT5. Picks append to `data/listener_results.csv`. A new Respell C that is not in that folder needs `SAPIN_API_KEY` on the server. Hearing the clips is not a passing score until someone writes the pick.
+Open the printed link on this laptop, or the same Wi-Fi link on a phone. Type your name. Leave Backend on local. The clips in `samples/phonetics/` are already rendered with Filipino `FIL_0078`, so Play does not download SpeechT5. The eight plain readings, in order, are also one file: `samples/phonetics/eight-lines.wav`. Picks append to `data/listener_results.csv`. A new Respell C that is not in that folder needs `SAPIN_API_KEY` on the server. Hearing the clips is not a passing score until someone writes the pick.
 
 ## Legacy SpeechT5 listening tester: setup (once)
 
