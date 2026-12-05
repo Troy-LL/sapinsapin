@@ -11,16 +11,39 @@ Lane: Our languages. Build event with SapinSapin AI, BetterGov.PH, and The Phili
 
 Stress changes meaning: *buhay* (life) vs *buháy* (alive); *pito* (whistle) vs *pitó* (seven); *batà* (child) vs *batá* (endure).
 
-## How to run
+## Setup (once)
 
-Not wired yet. Target shape:
+```bash
+python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+```
 
-1. Install and start the web app (commands land here when code exists).
-2. Open the page: text box, **Default** and **Diin** play buttons.
-3. Voice: SpeechT5 on CPU (`sapinsapin/speecht5_tts-fsc-ONNX`; `sapinsapin/speecht5_tts-fsc` is the PyTorch reference), same voice for Default and Diin. Diin respells stressed words (`pitó` → `pi-TO`) because SpeechT5 drops accented letters. No GPU needed. Pre-render prepared lines.
-4. Optional: BetterGov MCP at `data.bettergov.ph/mcp` (`claude mcp add --transport http open-data-portal https://data.bettergov.ph/mcp`) to find the DepEd school list and Critical Facilities files for the flood scene.
+First run downloads SpeechT5 (~630 MB) and builds a speaker embedding from FSC read speech (needs network once).
 
-## Demo
+## Generate clips
+
+Edit `data/lines.csv` in a spreadsheet (columns: `id`, `plain`, `tuldik`, `respelled`, `meaning`, `notes`). Then:
+
+```bash
+PYTHONPATH=. .venv/bin/python scripts/generate_clips.py
+```
+
+Writes `output/clips/{id}__default.wav` and `{id}__diin.wav` plus `output/clips/index.csv`.
+
+## Listening test (non-technical testers)
+
+One command after setup:
+
+```bash
+PYTHONPATH=. .venv/bin/python scripts/test_harness.py
+```
+
+Open the URL shown (usually `http://127.0.0.1:7860`). Pick a line, play **Default** vs **Diin**, submit a choice; answers append to `data/listener_results.csv`. Optional blind A/B and a custom sentence box.
+
+## Voice
+
+SpeechT5 on CPU (`sapinsapin/speecht5_tts-fsc`). ONNX export exists but this repo uses PyTorch for generate + test. Same voice for Default and Diin; stress goes in via respelling (`pitó` → `pi-TO`). See `docs/phonetics-respell.md` and `docs/audio-quality.md`.
+
+## Demo (event)
 
 1. Opener: "Pito or pitó. Whistle or seven."
 2. Prepared homograph line: Default, then Diin, same voice.
@@ -31,15 +54,12 @@ Not wired yet. Target shape:
 
 > So, you know how AI voices read Tagalog? Kind of flat, like a foreigner reading off a card. A Lola hears that on her phone and just tunes out. It's the stress and the glottal stop. Buhay, buháy. Pito, pitó. Different words. We're not building a new model. We add the stress marks before the text hits an existing voice. Listen, same line twice. Flat... then fixed. Next, same method for Bisaya, so a kid in Cebu hears apps that sound like home.
 
-If SapinSapin latency is bad, pre-generate prepared lines; keep live calls to the judge's one sentence.
-
 ## Limits
 
 - Tagalog and Taglish first. Cebuano/Bisaya is the same method next, not a working feature today (one prepared clip only).
 - SapinSapin PLD-trained voices are research-only (CC-BY-NC). Fine for the demo; deployment needs a license check.
-- SpeechT5 voices never saw stress marks; the org calls the PLD ones retired. Free halohalo Space: ~10–20s per request, one at a time. Risk: respelling (`pi-TO`) may be inert. Kill test 2 tests it first.
-- Zero-shot small LLMs fail Tagalog stress restoration (TDR, arXiv 2610.17597). Kill test 1 decides for our model. See [docs/eval.md](docs/eval.md).
-- Optional fallback if respelling fails: Orpheus (`orpheus-3b-0.1-pretrained-char-pld-fil`), the only SapinSapin voice trained on stress-marked text. CC-BY-NC, needs a GPU (~2.7 min/sentence on CPU), no live hosted endpoint. Not a demo dependency.
+- SpeechT5 voices never saw stress marks; respelling (`pi-TO`) may be inert until listeners confirm. See [docs/eval.md](docs/eval.md).
+- Zero-shot small LLMs fail Tagalog stress restoration (TDR, arXiv 2610.17597). Kill test 1 decides for our model.
 
 ## Docs
 
@@ -47,6 +67,8 @@ If SapinSapin latency is bad, pre-generate prepared lines; keep live calls to th
 - [docs/architecture.md](docs/architecture.md): pipeline and hosts
 - [docs/design.md](docs/design.md): screens
 - [docs/eval.md](docs/eval.md): kill tests
+- [docs/phonetics-respell.md](docs/phonetics-respell.md): respelling conventions for the eight seed lines
+- [docs/audio-quality.md](docs/audio-quality.md): raspiness and truncation fixes
 - [docs/research.md](docs/research.md): verified facts on voices, TDR, BetterGov
 - [docs/team-plan.md](docs/team-plan.md): 6-person split, contracts, USB downloads, timeline
 - [docs/data.md](docs/data.md): datasets, lexicons, licenses
