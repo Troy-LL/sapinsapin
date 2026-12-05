@@ -97,6 +97,8 @@ def api_meta():
         "hosted_voices": cfg.hosted_voices,
         "hosted_voice": cfg.hosted_voice,
         "hosted_available": api_key_configured(),
+        "show_speaker": True,
+        "voice_note": "Local plays SpeechT5 on this laptop. Hosted plays the Filipino API with tuldik.",
     }
 
 

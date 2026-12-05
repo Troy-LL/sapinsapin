@@ -3,17 +3,23 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Diin — tweak and listen</title>
+  <title>Diin phonetics test</title>
   <link rel="stylesheet" href="/assets/listener.css" />
 </head>
 <body>
   <header>
-    <h1>Diin — tweak and listen</h1>
-    <p class="lede">
-      <code>data/lines.csv</code> + <code>config/voice.yaml</code> are the source of truth.
-      Each <strong>Play</strong> re-reads them (no server restart).
-    </p>
+    <h1>Diin phonetics test</h1>
+    <p class="lede">About 10 minutes. Use headphones. <span id="voice-note">Leave Backend on local.</span></p>
   </header>
+
+  <ol class="steps">
+    <li>Type your name in Your name.</li>
+    <li>For each line in the Line dropdown, read the Meaning box first. It tells you which word the voice should say (for example “seven”, not “whistle”).</li>
+    <li>Press Play default + A / B / C and listen to all four clips.</li>
+    <li>Under Best sounding / correct stress, pick the clip where the key word sounds right and the sentence sounds natural. If they all sound the same, pick No difference. If none sound right, pick All bad.</li>
+    <li>In Note, write what you heard, for example “B says PI-to, should be pi-TO”.</li>
+    <li>Press Save pick to listener_results.csv.</li>
+  </ol>
 
   <section class="toolbar">
     <label>
@@ -32,7 +38,7 @@
       Hosted voice
       <select id="hosted-voice"></select>
     </label>
-    <button type="button" id="reload-lines" class="primary">Reload lines from disk</button>
+    <button type="button" id="reload-lines">Reload lines from disk</button>
   </section>
 
   <section class="line-picker">
@@ -43,18 +49,13 @@
   </section>
 
   <section class="fields grid-2">
-    <label>Plain (default) <textarea id="plain" rows="2" readonly></textarea></label>
-    <label>Tuldik (hosted Diin) <textarea id="tuldik" rows="2"></textarea></label>
-    <label>Respell A <textarea id="respell-a" rows="2"></textarea></label>
-    <label>Respell B <textarea id="respell-b" rows="2"></textarea></label>
-    <label>Respell C <textarea id="respell-c" rows="2"></textarea></label>
     <label>Meaning <textarea id="meaning" rows="2" readonly></textarea></label>
+    <label>Plain (default) <textarea id="plain" rows="2" readonly></textarea></label>
   </section>
   <p id="notes" class="notes"></p>
 
   <section class="actions">
     <button type="button" id="play-all" class="primary">Play default + A / B / C</button>
-    <button type="button" id="save-respellings">Save respell A/B/C to lines.csv</button>
   </section>
 
   <section class="clips grid-4">
@@ -65,19 +66,19 @@
       <button type="button" data-play="default">Play</button>
     </article>
     <article>
-      <h2 id="label-a">Variant A</h2>
+      <h2 id="label-a">A</h2>
       <p class="clip-stats" id="stats-a"></p>
       <audio id="aud-a" controls></audio>
       <button type="button" data-play="a">Play</button>
     </article>
     <article>
-      <h2>Variant B</h2>
+      <h2>B</h2>
       <p class="clip-stats" id="stats-b"></p>
       <audio id="aud-b" controls></audio>
       <button type="button" data-play="b">Play</button>
     </article>
     <article>
-      <h2>Variant C</h2>
+      <h2>C</h2>
       <p class="clip-stats" id="stats-c"></p>
       <audio id="aud-c" controls></audio>
       <button type="button" data-play="c">Play</button>
@@ -88,15 +89,41 @@
     <fieldset>
       <legend>Best sounding / correct stress</legend>
       <label><input type="radio" name="pick" value="default" /> Default</label>
-      <label><input type="radio" name="pick" value="respell_a" /> Variant A</label>
-      <label><input type="radio" name="pick" value="tuldik" /> Tuldik (hosted)</label>
-      <label><input type="radio" name="pick" value="respell_b" /> Variant B</label>
-      <label><input type="radio" name="pick" value="respell_c" /> Variant C</label>
+      <label><input type="radio" name="pick" value="respell_a" /> A</label>
+      <label id="pick-tuldik" hidden><input type="radio" name="pick" value="tuldik" /> Tuldik (hosted)</label>
+      <label><input type="radio" name="pick" value="respell_b" /> B</label>
+      <label><input type="radio" name="pick" value="respell_c" /> C</label>
       <label><input type="radio" name="pick" value="no difference" /> No difference</label>
       <label><input type="radio" name="pick" value="all bad" /> All bad</label>
     </fieldset>
-    <label>Note <input id="note" type="text" /></label>
-    <button type="button" id="save-pick">Save pick to listener_results.csv</button>
+    <label>Note <input id="note" type="text" placeholder="B says PI-to, should be pi-TO" /></label>
+    <button type="button" id="save-pick" class="primary">Save pick to listener_results.csv</button>
+  </section>
+
+  <section class="respell">
+    <h2>Want to try your own spelling?</h2>
+    <p>Edit Respell C, using caps and dashes for the stressed syllable (like ba-KA or pu-NO), then press Play default + A / B / C again. If it beats A and B, press Save respell A/B/C to lines.csv. Only save when it is clearly better.</p>
+    <div class="fields grid-2">
+      <label id="tuldik-wrap">Tuldik (hosted Diin) <textarea id="tuldik" rows="2"></textarea></label>
+      <label>Respell A <textarea id="respell-a" rows="2"></textarea></label>
+      <label>Respell B <textarea id="respell-b" rows="2"></textarea></label>
+      <label>Respell C <textarea id="respell-c" rows="2"></textarea></label>
+    </div>
+    <button type="button" id="save-respellings">Save respell A/B/C to lines.csv</button>
+  </section>
+
+  <section>
+    <h2>What to listen for</h2>
+    <ul class="listen-for">
+      <li><strong>Pito ang anak nila.</strong> “seven” is pi-TO, not PI-to (whistle).</li>
+      <li><strong>Buhay pa ang lola ko.</strong> “alive” is bu-HAY, not BU-hay (life).</li>
+      <li><strong>Maraming aso sa kusina.</strong> “smoke” is a-SO, not A-so (dog).</li>
+      <li><strong>Puno na ang bus.</strong> “full” is pu-NO with a short stop at the end, not PU-no (tree).</li>
+      <li><strong>Baka umulan mamaya.</strong> “maybe” is ba-KA, not BA-ka (cow). Rhohart</li>
+      <li><strong>Magandang umaga po, Lola.</strong> u-MA-ga should sound warm and polite.</li>
+      <li><strong>Lumikas na po tayo sa paaralan.</strong> This should sound clear and calm, like an evacuation announcement.</li>
+      <li><strong>Salamat po sa tulong ninyo.</strong> This should sound natural and grateful, not robotic.</li>
+    </ul>
   </section>
 
   <p id="status" role="status" aria-live="polite"></p>

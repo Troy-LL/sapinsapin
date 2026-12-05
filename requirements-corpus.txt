@@ -1,0 +1,2 @@
+# Optional offline corpus CLI only; reviewed-dictionary inference uses the standard library.
+pyarrow==26.0.1

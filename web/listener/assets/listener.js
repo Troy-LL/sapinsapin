@@ -42,7 +42,7 @@ function b64ToAudioUrl(b64) {
   return URL.createObjectURL(blob);
 }
 
-async function playText(text, audioEl, statsEl) {
+async function loadClip(text, audioEl, statsEl) {
   const data = await fetchJson("/api/synthesize", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -50,10 +50,29 @@ async function playText(text, audioEl, statsEl) {
   });
   lastSettings = data.settings;
   if (statsEl) statsEl.textContent = data.stats || "";
+  if (audioEl._url) URL.revokeObjectURL(audioEl._url);
   const url = b64ToAudioUrl(data.audio_base64);
+  audioEl._url = url;
   audioEl.src = url;
-  await audioEl.play();
   return data;
+}
+
+function playThrough(audioEl) {
+  return new Promise((resolve, reject) => {
+    const finish = () => {
+      audioEl.removeEventListener("ended", finish);
+      audioEl.removeEventListener("error", fail);
+      resolve();
+    };
+    const fail = () => {
+      audioEl.removeEventListener("ended", finish);
+      audioEl.removeEventListener("error", fail);
+      reject(new Error("The clip did not play."));
+    };
+    audioEl.addEventListener("ended", finish);
+    audioEl.addEventListener("error", fail);
+    audioEl.play().catch(reject);
+  });
 }
 
 function variantTexts() {
@@ -80,9 +99,12 @@ function variantTexts() {
 
 function updateBackendUi() {
   const hosted = currentBackend() === "hosted";
-  $("speaker-wrap").hidden = hosted;
+  $("speaker-wrap").hidden = hosted || meta?.show_speaker === false;
   $("hosted-wrap").hidden = !hosted || !meta?.hosted_available;
-  $("label-a").textContent = hosted ? "Tuldik (hosted)" : "Respell A";
+  $("tuldik-wrap").hidden = !hosted;
+  $("pick-tuldik").hidden = !hosted;
+  $("label-a").textContent = hosted ? "Tuldik" : "A";
+  if (meta?.voice_note) $("voice-note").textContent = meta.voice_note;
 }
 
 async function loadMeta() {
@@ -113,6 +135,19 @@ async function loadLines() {
   setStatus(`Loaded ${lines.length} lines from disk.`);
 }
 
+function clearClips() {
+  for (const slot of ["default", "a", "b", "c"]) {
+    const aud = $(`aud-${slot}`);
+    aud.pause();
+    aud.removeAttribute("src");
+    $(`stats-${slot}`).textContent = "";
+  }
+  document.querySelectorAll('input[name="pick"]').forEach((el) => {
+    el.checked = false;
+  });
+  $("note").value = "";
+}
+
 function fillFields() {
   const id = $("line-select").value;
   const row = lines.find((r) => r.id === id);
@@ -123,30 +158,49 @@ function fillFields() {
   $("respell-b").value = row.respell_b || "";
   $("respell-c").value = row.respell_c || "";
   $("meaning").value = row.meaning || "";
-  $("notes").textContent = row.notes ? `Notes: ${row.notes}` : "";
+  $("notes").textContent = row.notes || "";
+  clearClips();
 }
 
 async function playAll() {
+  const button = $("play-all");
+  button.disabled = true;
   const variants = variantTexts();
   lastLabels = [];
   const errors = [];
+  const ready = [];
+  setStatus("Loading Default, A, B, and C.");
   for (const v of variants) {
     if (v.key !== "default" && !v.text) {
-      v.stats.textContent = "(empty)";
+      v.stats.textContent = "empty";
       v.aud.removeAttribute("src");
-      lastLabels.push(`${v.key} (empty)`);
+      lastLabels.push(`${v.key} empty`);
       continue;
     }
     try {
-      await playText(v.text || $("plain").value.trim(), v.aud, v.stats);
+      await loadClip(v.text || $("plain").value.trim(), v.aud, v.stats);
       lastLabels.push(v.key);
+      ready.push(v);
     } catch (err) {
       errors.push(`${v.key}: ${err.message}`);
       v.stats.textContent = err.message;
     }
   }
-  if (errors.length) setStatus(errors.join(" · "), true);
-  else setStatus("Rendered (server re-read CSV + voice.yaml).");
+  if (!ready.length) {
+    setStatus(errors.join(" · "), true);
+    button.disabled = false;
+    return;
+  }
+  try {
+    for (const v of ready) await playThrough(v.aud);
+    setStatus(errors.length
+      ? `Played the clips that loaded. ${errors.join(" · ")}`
+      : "Heard Default, A, B, and C. Pick the one with the right stress, then save.");
+  } catch {
+    setStatus("The clips are loaded. Press play on Default, then A, B, and C.");
+  } finally {
+    button.disabled = false;
+  }
 }
 
 async function saveRespellings() {
@@ -217,8 +271,15 @@ document.querySelectorAll("[data-play]").forEach((btn) => {
       c: { text: () => $("respell-c").value.trim(), aud: $("aud-c"), stats: $("stats-c") },
     };
     const item = map[slot];
+    const text = item.text();
+    if (!text) {
+      item.stats.textContent = "empty";
+      setStatus("That clip is empty. Type a spelling in Respell C first.", true);
+      return;
+    }
     try {
-      await playText(item.text(), item.aud, item.stats);
+      await loadClip(text, item.aud, item.stats);
+      await playThrough(item.aud);
       setStatus(`Played ${slot}.`);
     } catch (err) {
       setStatus(err.message, true);

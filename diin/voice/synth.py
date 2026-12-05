@@ -1,11 +1,14 @@
+from __future__ import annotations
+
 from dataclasses import dataclass
+from typing import TYPE_CHECKING
 
 import numpy as np
-import torch
-from transformers import SpeechT5ForTextToSpeech, SpeechT5HifiGan, SpeechT5Tokenizer
 
 from diin.voice.config import VoiceSettings, load_voice_settings
-from diin.voice.xvector import load_speaker_for_settings
+
+if TYPE_CHECKING:
+    from transformers import SpeechT5ForTextToSpeech, SpeechT5HifiGan, SpeechT5Tokenizer
 
 SAMPLE_RATE = 16000
 
@@ -21,7 +24,8 @@ _models: dict[tuple[str, str], Engine] = {}
 
 
 def get_engine(cache_dir, settings: VoiceSettings | None = None) -> Engine:
-    from pathlib import Path
+    from transformers import SpeechT5ForTextToSpeech, SpeechT5HifiGan, SpeechT5Tokenizer
+
     settings = settings or load_voice_settings()
     key = (settings.tts_repo, settings.vocoder_repo)
     if key not in _models:
@@ -98,6 +102,9 @@ def synthesize(
     raw_post: bool = False,
 ) -> tuple[np.ndarray, VoiceSettings, dict]:
     from pathlib import Path
+    import torch
+    from diin.voice.xvector import load_speaker_for_settings
+
     settings = settings or load_voice_settings()
     cache = Path(cache_dir)
     engine = get_engine(cache, settings)

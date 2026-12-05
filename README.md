@@ -11,7 +11,72 @@ Lane: Our languages. Build event with SapinSapin AI, BetterGov.PH, and The Phili
 
 Stress changes meaning: *buhay* (life) vs *buháy* (alive); *pito* (whistle) vs *pitó* (seven); *batà* (child) vs *batá* (endure).
 
-## Setup (once)
+## Give Grokbot a voice (hosted Filipino only)
+
+Grokbot writes the reply; the robot plays it. The Python relay sends the reply
+to Boses `halohalo/tts-fil`, speaker `FIL_0078`, and returns one complete 24 kHz
+mono PCM16 WAV. No local model, GPU, training, or Rust toolchain is required.
+
+On the **relay**, from this checkout:
+
+```sh
+python3 -m venv .venv && .venv/bin/pip install -r requirements-grokbot.txt
+# Provision SAPIN_API_KEY in the server environment (use a replacement if shared).
+.venv/bin/python -m diin.grokbot
+```
+
+Open `http://127.0.0.1:8766/` for the HTML listening page. Play Default, then
+Diin; download either WAV. Both use the same speaker. Diin keeps the original
+text when there is no reviewed, unambiguous match. For a live smoke test:
+
+```sh
+.venv/bin/python scripts/boses_eval.py probe output/grokbot-smoke.wav
+```
+
+On the **device**, run the relay on the same host, or tunnel its loopback
+port to the robot. With its speaker connected (`aplay` on Linux):
+
+```sh
+python3 -m diin.device --turn-id demo:1 "Kumusta ka na?"
+```
+
+In the bot loop, pass the **final reply and its stable turn ID** to
+`GrokbotClient.speak`. A redelivered turn won't launch the player a second
+time. See [device setup, remote access and failure semantics](docs/device.md).
+The relay accepts `POST /speak` with `{"text":"Kumusta ka na?","mode":"diin"}`;
+`default` bypasses the dictionary. `SAPIN_API_KEY` never goes into the page or
+robot client. For a non-loopback bind, configure `GROKBOT_TOKEN` on both ends
+and use a trusted tunnel or HTTPS.
+
+**What actually learns:** a local dictionary remembers native-reviewed
+pronunciations by meaning and context. [Inspect the corpus and record a
+correction](docs/corpus-workflow.md); [run the blind listening tests](docs/boses-eval.md).
+The three named Parquet files contained 119 train, 2,835 validation and 2,753
+test documents. The train shard yielded 129 candidate contexts across nine
+words. All 119 train documents were labeled formal; none are tone or stress
+labels. No candidate was promoted automatically.
+
+**[Hear the real Boses sample](samples/grokbot/kumusta.wav).** Long-reply chunking, a single ordered WAV, at-most-once player
+launch and browser playback/download were exercised with test audio. Boses's
+official public demo also synthesized “Kumusta ka na? Bukas na tayo umalis.”
+Its session confirmed `halohalo/tts-fil`, `fil`, `FIL_0078`; the resulting
+3.24-second WAV passed the robot client's format check. This was a plain-text
+sample, not a pronunciation score. Authenticated relay synthesis,
+listening on the physical Grokbot, and the native reading, stress and tone
+scores are not verified here. The local SpeechT5 samples below are not evidence
+for this Boses voice.
+
+## Phonetics test (about 10 minutes)
+
+Headphones on. This is the eight-line sheet: read Meaning, then Default, A, B, and C.
+
+```bash
+PYTHONPATH=. .venv/bin/python scripts/phonetics_server.py
+```
+
+Open the printed link on this laptop, or the same Wi-Fi link on a phone. Type your name. Leave Backend on local. The clips in `samples/phonetics/` are already rendered with Filipino `FIL_0078`, so Play does not download SpeechT5. The eight plain readings, in order, are also one file: `samples/phonetics/eight-lines.wav`. Picks append to `data/listener_results.csv`. A new Respell C that is not in that folder needs `SAPIN_API_KEY` on the server. Hearing the clips is not a passing score until someone writes the pick.
+
+## Legacy SpeechT5 listening tester: setup (once)
 
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
