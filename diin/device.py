@@ -5,7 +5,6 @@ import http.client
 import json
 import os
 import sqlite3
-import struct
 import subprocess
 import sys
 import tempfile
@@ -18,7 +17,8 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 
-MAX_WAV_BYTES = 16 * 1024 * 1024
+from diin.pcm import MAX_WAV_BYTES, pcm_frames
+
 DEFAULT_SERVICE_URL = "http://127.0.0.1:8766"
 
 
@@ -34,31 +34,10 @@ class PlaybackResult:
 
 
 def _validate_wav(wav: bytes) -> None:
-    """Check all declared RIFF chunk boundaries, not just the audio header."""
-    if (len(wav) < 12 or wav[:4] != b"RIFF" or wav[8:12] != b"WAVE"
-            or int.from_bytes(wav[4:8], "little") != len(wav) - 8):
-        raise DeviceError("Expected one complete RIFF/WAVE file")
-    offset = 12
-    fmt = audio = False
-    while offset < len(wav):
-        if offset + 8 > len(wav):
-            raise DeviceError("Incomplete WAV chunk header")
-        kind, size = struct.unpack_from("<4sI", wav, offset)
-        start = offset + 8
-        offset = start + size + size % 2  # RIFF chunks are word-aligned
-        if offset > len(wav):
-            raise DeviceError("Incomplete WAV chunk")
-        if kind == b"fmt ":
-            if (fmt or size < 16 or struct.unpack_from("<HHIIHH", wav, start)
-                    != (1, 1, 24000, 48000, 2, 16)):
-                raise DeviceError("Expected 24 kHz mono PCM16 WAV")
-            fmt = True
-        elif kind == b"data":
-            if not fmt or audio or not size or size % 2:
-                raise DeviceError("Invalid PCM sample data")
-            audio = True
-    if not audio:
-        raise DeviceError("No PCM sample data")
+    try:
+        pcm_frames(wav)
+    except ValueError as exc:
+        raise DeviceError(str(exc)) from exc
 
 
 def _launch_player(path: Path):

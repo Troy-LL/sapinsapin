@@ -5,17 +5,18 @@ import io
 import json
 import os
 import re
-import struct
 import time
 import unicodedata
 import wave
 from email.utils import parsedate_to_datetime
 
 
+from diin.pcm import MAX_WAV_BYTES, SAMPLE_RATE, pcm_frames
+
+
 HOST = "api.nyolab.ai"
 MODEL = "halohalo/tts-fil"
 VOICE = "FIL_0078"
-SAMPLE_RATE = 24_000
 MAX_INPUT_CHARS = 450
 _ATTEMPTS = 3
 _MAX_RETRY_DELAY = 10
@@ -62,46 +63,6 @@ def _chunks(text: str):
         start = end
         while start < len(text) and text[start].isspace():
             start += 1
-
-
-def _pcm_frames(wav: bytes) -> memoryview:
-    """Walk the whole RIFF, including ancillary chunks; never trust a decoder's frame count."""
-    invalid = "Boses returned an invalid or incomplete WAV."
-    if (len(wav) < 12 or wav[:4] != b"RIFF" or wav[8:12] != b"WAVE"
-            or struct.unpack_from("<I", wav, 4)[0] != len(wav) - 8):
-        raise BosesError(invalid)
-    pos = 12
-    have_fmt = False
-    frames = None
-    while pos < len(wav):
-        if len(wav) - pos < 8:
-            raise BosesError(invalid)
-        tag, size = struct.unpack_from("<4sI", wav, pos)
-        begin = pos + 8
-        end = begin + size
-        pos = end + size % 2  # RIFF chunks are word-aligned, including unknown chunks.
-        if pos > len(wav):
-            raise BosesError(invalid)
-        if tag == b"fmt ":
-            if have_fmt or size < 16:
-                raise BosesError(invalid)
-            kind, channels, hz, byte_rate, align, bits = struct.unpack_from("<HHIIHH", wav, begin)
-            if size != 16 and (size < 18 or struct.unpack_from("<H", wav, begin + 16)[0] != size - 18):
-                raise BosesError(invalid)
-            if kind == 0xFFFE and size >= 40:  # WAVE_FORMAT_EXTENSIBLE, PCM subformat
-                if (wav[begin + 24:begin + 40] == bytes.fromhex("0100000000001000800000aa00389b71")
-                        and struct.unpack_from("<H", wav, begin + 18)[0] == 16):
-                    kind = 1
-            if (kind, channels, hz, byte_rate, align, bits) != (1, 1, SAMPLE_RATE, SAMPLE_RATE * 2, 2, 16):
-                raise BosesError("Boses WAV must be 24 kHz mono PCM16.")
-            have_fmt = True
-        elif tag == b"data":
-            if not have_fmt or frames is not None or not size or size % 2:
-                raise BosesError(invalid)
-            frames = memoryview(wav)[begin:end]
-    if frames is None:
-        raise BosesError(invalid)
-    return frames
 
 
 def _retry_delay(header: str | None, attempt: int) -> float:
@@ -234,9 +195,12 @@ class BosesClient:
             for chunk in _chunks(text):
                 body = json.dumps({"model": MODEL, "voice": VOICE, "input": chunk,
                                    "response_format": "wav"}).encode("utf-8")
-                pcm = _pcm_frames(self._request("/v1/audio/speech", body=body))
+                try:
+                    pcm = pcm_frames(self._request("/v1/audio/speech", body=body))
+                except ValueError as exc:
+                    raise BosesError(str(exc)) from exc
                 total_pcm += len(pcm)
-                if total_pcm > 0xFFFFFFFF - 36:
-                    raise BosesError("Complete audio exceeds the RIFF size limit.")
+                if total_pcm + 44 > MAX_WAV_BYTES:
+                    raise BosesError("Complete audio exceeds the device WAV size limit.")
                 writer.writeframesraw(pcm)
         return output.getvalue()

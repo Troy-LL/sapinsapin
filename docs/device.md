@@ -30,7 +30,7 @@ def on_final_reply(conversation_id, message_id, text):
         print(f"turn={turn} player_launch_ms={result.launch_delay_ms}")
 ```
 
-`speak` blocks until the player exits. In an async loop, `await asyncio.to_thread(speaker.speak, text, turn_id=turn)` instead. One client serializes playback of different turns; feed it turns in order from one worker per physical speaker if ordering matters. Surface relay/player errors to the loop’s normal error handler. The device buffers at most 16 MiB per reply (about 5 minutes 49 seconds of speech). It checks the HTTP response, RIFF/chunk lengths and complete 24 kHz mono PCM16 samples before launching the player.
+`speak` blocks until the player exits. In an async loop, `await asyncio.to_thread(speaker.speak, text, turn_id=turn)` instead. One client serializes playback of different turns; feed it turns in order from one worker per physical speaker if ordering matters. Surface relay/player errors to the loop’s normal error handler. The relay and device enforce the same 64 MiB limit per complete WAV. The device checks the HTTP response, RIFF/chunk lengths and complete 24 kHz mono PCM16 samples before launching the player.
 
 The CLI prints a JSON result, e.g. `{"turn_id":"demo:1","status":"played","launch_delay_ms":384.6}`. Delay is measured from entry to `speak` through successful **player process launch**, including queuing, synthesis, download, validation and file preparation. It excludes time waiting for the player to finish and is not a measurement of first audible sound. A duplicate has `status: "duplicate"` and a null delay; an error exits nonzero.
 
