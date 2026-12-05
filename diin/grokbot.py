@@ -14,6 +14,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from diin.pronunciation import prepare
 from diin.voice.boses import BosesClient, BosesError
+from diin.voice.local import LocalVoiceError, load_voice
 
 WEB = Path(__file__).resolve().parents[1] / "web"
 DEFAULT_DICTIONARY = Path("output/grokbot/dictionary.sqlite3")
@@ -48,11 +49,26 @@ async def read_reply(request: Request) -> tuple[str, str]:
     return text, mode
 
 
-def create_app(*, dictionary=None, synthesize=None, token=None) -> FastAPI:
-    """Inject a transport for offline tests; real clients cannot choose a model or voice."""
+def select_backend(pinned: str | None, env_value: str, api_key: str) -> str:
+    """`local` or `boses`. Empty or auto uses Boses only when an API key is set."""
+    choice = (env_value if pinned is None else pinned).strip().lower()
+    if choice in ("", "auto"):
+        return "boses" if api_key.strip() else "local"
+    if choice not in ("local", "boses"):
+        raise ValueError("Backend must be local, boses, or auto.")
+    return choice
+
+
+def create_app(*, dictionary=None, synthesize=None, token=None, backend=None) -> FastAPI:
+    """Inject a transport for offline tests; real clients cannot choose a model or voice.
+
+    `backend` pins local or boses. None reads GROKBOT_TTS_BACKEND on each request.
+    With no key, and when Boses fails, the relay renders with the local CPU voice.
+    """
     app = FastAPI(title="Grokbot voice", docs_url=None, redoc_url=None, openapi_url=None)
     dictionary = Path(dictionary or os.getenv("DIIN_DICTIONARY") or DEFAULT_DICTIONARY)
     token = os.environ.get("GROKBOT_TOKEN", "") if token is None else token
+    pinned = backend
     if not token:
         app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"])
 
@@ -68,6 +84,29 @@ def create_app(*, dictionary=None, synthesize=None, token=None) -> FastAPI:
     def stylesheet():
         return FileResponse(WEB / "voice.css", media_type="text/css")
 
+    def chosen_backend() -> str:
+        try:
+            return select_backend(pinned, os.getenv("GROKBOT_TTS_BACKEND", ""), os.getenv("SAPIN_API_KEY", ""))
+        except ValueError as exc:
+            raise HTTPException(500, str(exc)) from exc
+
+    @app.get("/voice")
+    def voice():
+        choice = chosen_backend()
+        return {
+            "backend": choice,
+            "sample_rate_hz": 24000,
+            "channels": 1,
+            "pcm": "s16le",
+            "speaker": "FIL_0078" if choice == "boses" else "grokbot-tl",
+        }
+
+    def render_local(spoken: str) -> bytes:
+        try:
+            return load_voice().speak(spoken)
+        except LocalVoiceError as exc:
+            raise HTTPException(503, str(exc)) from exc
+
     @app.post("/speak")
     async def speak(request: Request):
         if token and not hmac.compare_digest(
@@ -82,12 +121,33 @@ def create_app(*, dictionary=None, synthesize=None, token=None) -> FastAPI:
 
         def render():
             spoken = prepare(text, dictionary) if mode == "diin" else text
-            if synthesize is None and not os.getenv("SAPIN_API_KEY", "").strip():
-                raise HTTPException(503, "Configure SAPIN_API_KEY on the speech server first.")
-            audio = (synthesize or BosesClient().speak)(spoken)
+            fallback = False
+            if synthesize is not None:
+                audio = synthesize(spoken)
+                used = "injected"
+            else:
+                choice = chosen_backend()
+                if choice == "local":
+                    audio = render_local(spoken)
+                    used = "local"
+                else:
+                    try:
+                        audio = BosesClient().speak(spoken)
+                        used = "boses"
+                    except BosesError as exc:
+                        try:
+                            audio = load_voice().speak(spoken)
+                        except LocalVoiceError as local_exc:
+                            raise BosesError(
+                                f"{exc} Local voice was also unavailable: {local_exc}"
+                            ) from local_exc
+                        used = "local"
+                        fallback = True
             return Response(audio, media_type="audio/wav", headers={
                 "Cache-Control": "no-store",
                 "X-Diin-Changed": str(spoken != text).lower(),
+                "X-Grokbot-Backend": used,
+                "X-Grokbot-Fallback": str(fallback).lower(),
                 "Content-Disposition": f'inline; filename="grokbot-{mode}.wav"',
             })
 
@@ -103,10 +163,13 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8766)
+    parser.add_argument("--backend", choices=("auto", "local", "boses"), default=None,
+                        help="auto uses Boses when SAPIN_API_KEY is set, otherwise the local CPU voice.")
     args = parser.parse_args()
     if args.host not in ("127.0.0.1", "localhost") and not os.getenv("GROKBOT_TOKEN"):
         parser.error("Set GROKBOT_TOKEN before listening beyond localhost.")
-    uvicorn.run(create_app(), host=args.host, port=args.port, access_log=False)
+    pinned = None if args.backend in (None, "auto") else args.backend
+    uvicorn.run(create_app(backend=pinned), host=args.host, port=args.port, access_log=False)
 
 
 if __name__ == "__main__":

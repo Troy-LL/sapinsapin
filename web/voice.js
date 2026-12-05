@@ -73,8 +73,14 @@ async function play(track) {
     track.url = URL.createObjectURL(blob);
     track.audio.src = track.download.href = track.url;
     track.audio.hidden = track.download.hidden = false;
-    track.status.textContent = track.mode === "diin" && response.headers.get("X-Diin-Changed") === "false"
+    const backend = response.headers.get("X-Grokbot-Backend");
+    const fallback = response.headers.get("X-Grokbot-Fallback") === "true";
+    const voice = backend === "boses" ? "Boses."
+      : fallback ? "Boses was unavailable. This clip is the local voice."
+      : backend === "local" ? "Local voice." : "";
+    const base = track.mode === "diin" && response.headers.get("X-Diin-Changed") === "false"
       ? "No reviewed correction matched. This uses the original text." : "Clip ready.";
+    track.status.textContent = voice ? `${base} ${voice}` : base;
     await track.audio.play().catch(() => {});
   } catch (error) {
     if (!request.signal.aborted) {
@@ -96,3 +102,9 @@ for (const track of tracks) {
 }
 reply.addEventListener("input", () => { tracks.forEach(reset); refreshButtons(); });
 refreshButtons();
+fetch("/voice").then((response) => response.ok ? response.json() : null).then((info) => {
+  if (!info) return;
+  document.querySelector("#speaker").textContent = info.backend === "boses"
+    ? "Boses FIL_0078 · 24 kHz mono WAV"
+    : "Local CPU voice · 24 kHz mono WAV";
+}).catch(() => {});

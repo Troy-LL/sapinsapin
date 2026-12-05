@@ -11,11 +11,22 @@ Lane: Our languages. Build event with SapinSapin AI, BetterGov.PH, and The Phili
 
 Stress changes meaning: *buhay* (life) vs *buháy* (alive); *pito* (whistle) vs *pitó* (seven); *batà* (child) vs *batá* (endure).
 
-## Give Grokbot a voice (hosted Filipino only)
+## Give Grokbot a voice
 
-Grokbot writes the reply; the robot plays it. The Python relay sends the reply
-to Boses `halohalo/tts-fil`, speaker `FIL_0078`, and returns one complete 24 kHz
-mono PCM16 WAV. No local model, GPU, training, or Rust toolchain is required.
+Grokbot writes the reply; the robot plays it. The Python relay returns one
+complete 24 kHz mono PCM16 WAV.
+
+Offline, that WAV comes from a local CPU model: a 5,365,409-parameter
+convolutional acoustic net plus Griffin-Lim. No GPU and no API key. The weights
+were trained here on FLEURS Filipino (`fil_ph`, CC-BY-4.0). Whisper-small
+round-trip CER on five short lines is 1.099, so this is not an
+intelligible voice yet. Counts, the training run, and that CER are in
+[docs/local-tts.md](docs/local-tts.md).
+
+When `SAPIN_API_KEY` is set and the backend is left on auto, the relay still
+sends the reply to Boses `halohalo/tts-fil`, speaker `FIL_0078`. If that call
+fails, it falls back to the local model. `GROKBOT_TTS_BACKEND=local` or
+`boses` pins one. The local model does not need a Rust toolchain.
 
 On the **relay**, from this checkout:
 

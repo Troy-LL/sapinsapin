@@ -1,0 +1,87 @@
+{
+  "exported_checkpoint": "final step, not the lowest validation crop",
+  "steps": 6000,
+  "best_val_step": 1500,
+  "best_val_mel_l1": 0.5903881366054217,
+  "final_train_mel_l1": 0.5274092555046082,
+  "final_val_mel_l1": 0.7237704868117968,
+  "train_seconds": 1077.4716380970003,
+  "device": "cpu",
+  "cpu": "Intel(R) Xeon(R) Processor",
+  "cores": 4,
+  "gpu": null,
+  "batch_size": 8,
+  "channels": 256,
+  "blocks": 6,
+  "seed": 30462,
+  "optimizer": "AdamW lr 3e-4, betas 0.9/0.98, weight decay 1e-6, grad clip 1.0, warmup 100 steps",
+  "parameter_count": 5365409,
+  "acoustic_parameters": 5365409,
+  "vocoder_parameters": 0,
+  "vocoder": "griffin-lim",
+  "griffin_lim_iterations": 24,
+  "files": {
+    "encoder_bytes": 11106395,
+    "decoder_bytes": 10399856
+  },
+  "sample_rate_model": 16000,
+  "sample_rate_wav": 24000,
+  "dataset": {
+    "name": "google/fleurs",
+    "config": "fil_ph",
+    "license": "cc-by-4.0",
+    "snapshot": "70bb2e84b976b7e960aa89f1c648e09c59f894dd",
+    "gender": "FEMALE",
+    "max_seconds": 20,
+    "train_rows": 1884,
+    "skipped_male": 205,
+    "rejected_over_max_seconds": 181,
+    "rejected_short": 5,
+    "kept_before_holdout": 1493,
+    "train_clips": 1453,
+    "val_clips": 40,
+    "train_mel_hours": 4.857191111111111,
+    "val_mel_hours": 0.13711555555555555,
+    "official_dev_gender_counts": {"MALE": 418},
+    "val_reason": "Official fil_ph dev rows are all labeled MALE, so validation is a 40-clip holdout from the female pool, seed 30462.",
+    "durations": "Proportional to phoneme weights. An EM re-alignment was run and discarded because it assigned hundreds of frames to one phoneme and one frame to the rest."
+  },
+  "duration_check": {
+    "where": "one training utterance, full sequence, final checkpoint",
+    "predicted_mean_frames": 4.8110175132751465,
+    "target_mean_frames": 6.510638236999512,
+    "correlation": 0.8743637526410193
+  },
+  "measured_at_utc": "2026-12-05T12:02:08Z",
+  "rtf": {
+    "machine": "This VM: Intel Xeon, 4 cores, no GPU. Not the Windows laptop.",
+    "provider": "CPUExecutionProvider",
+    "text": "Magandang umaga po. Kumusta ka na?",
+    "median_seconds": 0.13602082199940924,
+    "audio_seconds": 3.168,
+    "median_rtf": 0.04293586553011655,
+    "runs": [
+      0.14952581200032,
+      0.14656853300039074,
+      0.13549956899987592,
+      0.13537776000066515,
+      0.13602082199940924
+    ]
+  },
+  "cer": {
+    "asr": "faster-whisper small int8",
+    "language": "tl",
+    "mean_cer": 1.0991452991452992,
+    "note": "Whisper returned empty text or the stock hallucination 'thank you for watching'. That is a failed intelligibility check, not a transcription of the sentence.",
+    "sentences": [
+      {"name": "kumusta", "reference": "kumusta ka na", "hypothesis": "thank you for watching!", "cer": 1.3846153846153846},
+      {"name": "umaga", "reference": "magandang umaga po", "hypothesis": "thank you for watching!", "cer": 1.0555555555555556},
+      {"name": "bukas", "reference": "bukas na tayo umalis", "hypothesis": "", "cer": 1.0},
+      {"name": "pito", "reference": "pito ang anak nila", "hypothesis": "thank you for watching!", "cer": 1.0555555555555556},
+      {"name": "buhay", "reference": "ang buhay ay mahalaga", "hypothesis": "", "cer": 1.0}
+    ]
+  },
+  "stress_pair_pcm_identical": false,
+  "boses_comparison": null,
+  "boses_comparison_reason": "SAPIN_API_KEY is not set on this machine."
+}

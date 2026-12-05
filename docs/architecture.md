@@ -6,8 +6,15 @@ Grokbot supplies a completed Tagalog reply and a stable turn ID to
 [`GrokbotClient`](../diin/device.py). The device posts only the reply text and
 reading mode to [`/speak`](../diin/grokbot.py). Default passes the text through;
 Diin applies only native-reviewed context matches in its local SQLite dictionary.
-An unknown or conflicting meaning leaves the word untouched. There is no model
-training, LLM invocation, corpus upload, or secondary voice in this path.
+An unknown or conflicting meaning leaves the word untouched. There is no LLM
+invocation or corpus upload in this path. The same prepared string is what
+either speech backend receives.
+
+Offline, or when Boses fails, the relay renders with the local CPU voice in
+[local-tts.md](local-tts.md): a convolutional acoustic model under 100 million
+parameters and a Griffin-Lim vocoder. `GROKBOT_TTS_BACKEND` selects `local` or
+`boses`. Auto uses Boses only when `SAPIN_API_KEY` is set. The listening-test
+SpeechT5 path is unchanged.
 
 The [Boses adapter](../diin/voice/boses.py) sends text to the
 [SapinSapin speech API](https://boses.sapinsapin.ai/quickstart) using only
