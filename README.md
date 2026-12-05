@@ -17,7 +17,7 @@ Not wired yet. Target shape:
 
 1. Install and start the web app (commands land here when code exists).
 2. Open the page: text box, **Default** and **Diin** play buttons.
-3. Voice: whichever passes kill test 2. SpeechT5 (`speecht5_tts-fsc`, CPU, respelling) or Orpheus (`orpheus-3b-0.1-pretrained-char-pld-fil`, GPU, tuldik; halohalo's `finetune_orpheus.py` + SNAC decode). Pre-render prepared lines.
+3. Voice: SpeechT5 on CPU (`sapinsapin/speecht5_tts-fsc-ONNX`; `sapinsapin/speecht5_tts-fsc` is the PyTorch reference), same voice for Default and Diin. Diin respells stressed words (`pitó` → `pi-TO`) because SpeechT5 drops accented letters. No GPU needed. Pre-render prepared lines.
 4. Optional: BetterGov MCP at `data.bettergov.ph/mcp` (`claude mcp add --transport http open-data-portal https://data.bettergov.ph/mcp`) to find the DepEd school list and Critical Facilities files for the flood scene.
 
 ## Demo
@@ -37,10 +37,9 @@ If SapinSapin latency is bad, pre-generate prepared lines; keep live calls to th
 
 - Tagalog and Taglish first. Cebuano/Bisaya is the same method next, not a working feature today (one prepared clip only).
 - SapinSapin PLD-trained voices are research-only (CC-BY-NC). Fine for the demo; deployment needs a license check.
-- Orpheus is the only SapinSapin voice trained on stress-marked text. It needs a GPU (~2.7 min/sentence on CPU) and has no live hosted endpoint.
-- SpeechT5 voices never saw stress marks; the org calls the PLD ones retired. Free halohalo Space: ~10–20s per request, one at a time. Respelling (`pi-TO`) may well be inert; kill test 2 tries it anyway because it runs on any laptop.
+- SpeechT5 voices never saw stress marks; the org calls the PLD ones retired. Free halohalo Space: ~10–20s per request, one at a time. Risk: respelling (`pi-TO`) may be inert. Kill test 2 tests it first.
 - Zero-shot small LLMs fail Tagalog stress restoration (TDR, arXiv 2610.17597). Kill test 1 decides for our model. See [docs/eval.md](docs/eval.md).
-- Neither respelling nor tuldik is proven to move a voice until kill test 2 passes.
+- Optional fallback if respelling fails: Orpheus (`orpheus-3b-0.1-pretrained-char-pld-fil`), the only SapinSapin voice trained on stress-marked text. CC-BY-NC, needs a GPU (~2.7 min/sentence on CPU), no live hosted endpoint. Not a demo dependency.
 
 ## Docs
 
