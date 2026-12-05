@@ -1,0 +1,10 @@
+scratch/
+.env
+.env.*
+node_modules/
+.DS_Store
+*.pyc
+__pycache__/
+.venv/
+dist/
+build/
