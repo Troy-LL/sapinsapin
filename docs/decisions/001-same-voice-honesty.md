@@ -13,4 +13,4 @@ We will always play Default and Diin from the **same** SapinSapin voice. We neve
 ## Consequences
 
 - Demo cannot hide behind Google or other stronger TTS for the "after."
-- If kill test 2 fails, the idea drops — we do not swap in a better voice to fake the fix.
+- If kill test 2 fails, the idea drops. We do not swap in a better voice to fake the fix.

@@ -15,6 +15,7 @@ Kill tests for the first 30 minutes. Fail a floor → drop or narrow the idea as
 - **Rule:** Same SapinSapin voice for default and Diin.
 - **Floor:** Default must miss at least **3** that Diin fixes, or drop the idea.
 - Decides whether respelling / tuldik actually moves the voice.
+- **Clips:** `python scripts/kill_test_voice.py` writes Default, `pi-TO`, and `piTO` variants for 5 pairs from `speecht5_tts-fsc` (CPU). Shuffle and rename before the listener hears them.
 
 ## 3. Live typing rule
 
