@@ -1,0 +1,1 @@
+"""Diin pipeline: data-driven SpeechT5 clips and listening harness."""

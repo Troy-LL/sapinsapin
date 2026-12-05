@@ -11,16 +11,73 @@ Lane: Our languages. Build event with SapinSapin AI, BetterGov.PH, and The Phili
 
 Stress changes meaning: *buhay* (life) vs *buháy* (alive); *pito* (whistle) vs *pitó* (seven); *batà* (child) vs *batá* (endure).
 
-## How to run
+## Setup (once)
 
-Not wired yet. Target shape:
+```bash
+python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+```
 
-1. Install and start the web app (commands land here when code exists).
-2. Open the page: text box, **Default** and **Diin** play buttons.
-3. Voice: SpeechT5 on CPU (`sapinsapin/speecht5_tts-fsc-ONNX`; `sapinsapin/speecht5_tts-fsc` is the PyTorch reference), same voice for Default and Diin. Diin respells stressed words (`pitó` → `pi-TO`) because SpeechT5 drops accented letters. No GPU needed. Pre-render prepared lines.
-4. Optional: BetterGov MCP at `data.bettergov.ph/mcp` (`claude mcp add --transport http open-data-portal https://data.bettergov.ph/mcp`) to find the DepEd school list and Critical Facilities files for the flood scene.
+First run downloads SpeechT5 (~630 MB) and builds a speaker embedding from FSC read speech (needs network once).
 
-## Demo
+## Start the listening tester (one command)
+
+```bash
+PYTHONPATH=. .venv/bin/python scripts/listening_server.py
+```
+
+The script prints two URLs:
+
+- **On this laptop:** `http://127.0.0.1:8765/`
+- **Same Wi-Fi:** `http://<your-laptop-LAN-IP>:8765/` (phones/tablets on the event Wi-Fi open this; the laptop must stay running and allow incoming connections on port **8765**)
+
+Plain HTML in the browser talks to a local FastAPI server that loads SpeechT5 **once** and re-reads `data/lines.csv` + `config/voice.yaml` on every **Play** (no restart).
+
+Optional Gradio UI (same backend files): `PYTHONPATH=. .venv/bin/python scripts/test_harness.py`
+
+### Optional: hosted Sapin voice (Orpheus, stress marks)
+
+Set `SAPIN_API_KEY` on the laptop **before** starting the server. The key stays server-side; the page only hits `/api/synthesize`.
+
+```bash
+export SAPIN_API_KEY='your-key-from-boses.sapinsapin.ai'
+PYTHONPATH=. .venv/bin/python scripts/listening_server.py
+```
+
+On **hosted**, Diin uses **tuldik** from the CSV; on **local**, Diin uses **respell_a/b/c**.
+
+## Tweak and listen (non-technical, ~30 seconds)
+
+1. **Setup once** (command above).
+2. **Open the URL** the start command prints (laptop or same Wi-Fi).
+3. **Loop:** pick a line → edit respellings (or tuldik for hosted) → **Play** → **Save respell A/B/C** or log a pick. After editing the spreadsheet on disk, click **Reload lines from disk**. Change `config/voice.yaml` (speaker, `tail_pad_ms`, …) and **Play** again — no server restart.
+
+Picks append to `data/listener_results.csv` with your name, exact respelling text, backend, and voice settings JSON.
+
+## Generate clips (batch)
+
+```bash
+PYTHONPATH=. .venv/bin/python scripts/generate_clips.py
+```
+
+Writes `output/clips/{id}__default.wav` and `{id}__diin.wav` (uses `respell_a`) plus `index.csv`.
+
+## Voice
+
+- **Local (default):** SpeechT5 on CPU (`sapinsapin/speecht5_tts-fsc`). Stress via respelling (`pitó` → `pi-TO`). Settings in `config/voice.yaml`.
+- **Hosted (optional):** Sapin API `halohalo/tts-fil` (Orpheus 3B Filipino, stress-trained). Stress via tuldik in the CSV.
+
+**In-browser ONNX (not built here):** `sapinsapin/speecht5_tts-fsc-ONNX` targets Transformers.js, but a full browser pipeline still needs the HiFi-GAN vocoder, an FSC speaker x-vector, and a few hundred MB of WASM — more than a quick hackathon add-on.
+
+See `docs/phonetics-respell.md` and `docs/audio-quality.md`.
+
+## Verify live reload (developers)
+
+```bash
+PYTHONPATH=. python scripts/verify_live_reload.py
+PYTHONPATH=. python -m unittest tests/test_listening_server.py -v
+```
+
+## Demo (event)
 
 1. Opener: "Pito or pitó. Whistle or seven."
 2. Prepared homograph line: Default, then Diin, same voice.
@@ -31,15 +88,12 @@ Not wired yet. Target shape:
 
 > So, you know how AI voices read Tagalog? Kind of flat, like a foreigner reading off a card. A Lola hears that on her phone and just tunes out. It's the stress and the glottal stop. Buhay, buháy. Pito, pitó. Different words. We're not building a new model. We add the stress marks before the text hits an existing voice. Listen, same line twice. Flat... then fixed. Next, same method for Bisaya, so a kid in Cebu hears apps that sound like home.
 
-If SapinSapin latency is bad, pre-generate prepared lines; keep live calls to the judge's one sentence.
-
 ## Limits
 
 - Tagalog and Taglish first. Cebuano/Bisaya is the same method next, not a working feature today (one prepared clip only).
 - SapinSapin PLD-trained voices are research-only (CC-BY-NC). Fine for the demo; deployment needs a license check.
-- SpeechT5 voices never saw stress marks; the org calls the PLD ones retired. Free halohalo Space: ~10–20s per request, one at a time. Risk: respelling (`pi-TO`) may be inert. Kill test 2 tests it first.
-- Zero-shot small LLMs fail Tagalog stress restoration (TDR, arXiv 2610.17597). Kill test 1 decides for our model. See [docs/eval.md](docs/eval.md).
-- Optional fallback if respelling fails: Orpheus (`orpheus-3b-0.1-pretrained-char-pld-fil`), the only SapinSapin voice trained on stress-marked text. CC-BY-NC, needs a GPU (~2.7 min/sentence on CPU), no live hosted endpoint. Not a demo dependency.
+- SpeechT5 voices never saw stress marks; respelling (`pi-TO`) may be inert until listeners confirm. See [docs/eval.md](docs/eval.md).
+- Zero-shot small LLMs fail Tagalog stress restoration (TDR, arXiv 2610.17597). Kill test 1 decides for our model.
 
 ## Docs
 
@@ -47,8 +101,10 @@ If SapinSapin latency is bad, pre-generate prepared lines; keep live calls to th
 - [docs/architecture.md](docs/architecture.md): pipeline and hosts
 - [docs/design.md](docs/design.md): screens
 - [docs/eval.md](docs/eval.md): kill tests
+- [docs/phonetics-respell.md](docs/phonetics-respell.md): respelling conventions for the eight seed lines
+- [docs/audio-quality.md](docs/audio-quality.md): raspiness and truncation fixes
 - [docs/research.md](docs/research.md): verified facts on voices, TDR, BetterGov
 - [docs/team-plan.md](docs/team-plan.md): 6-person split, contracts, USB downloads, timeline
-- [docs/data.md](docs/data.md): datasets, lexicons, licenses
+- [docs/data.md](docs/data.md): datasets, licenses
 - [docs/training.md](docs/training.md): stress marker, voice respelling, dictionary format
 - [docs/decisions/](docs/decisions/): locked choices

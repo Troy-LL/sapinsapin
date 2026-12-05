@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Diin — tweak and listen</title>
+  <link rel="stylesheet" href="/assets/listener.css" />
+</head>
+<body>
+  <header>
+    <h1>Diin — tweak and listen</h1>
+    <p class="lede">
+      <code>data/lines.csv</code> + <code>config/voice.yaml</code> are the source of truth.
+      Each <strong>Play</strong> re-reads them (no server restart).
+    </p>
+  </header>
+
+  <section class="toolbar">
+    <label>
+      Your name
+      <input id="tester" type="text" autocomplete="name" />
+    </label>
+    <label>
+      Backend
+      <select id="backend"></select>
+    </label>
+    <label id="speaker-wrap">
+      Local speaker
+      <select id="speaker"></select>
+    </label>
+    <label id="hosted-wrap" hidden>
+      Hosted voice
+      <select id="hosted-voice"></select>
+    </label>
+    <button type="button" id="reload-lines" class="primary">Reload lines from disk</button>
+  </section>
+
+  <section class="line-picker">
+    <label>
+      Line
+      <select id="line-select"></select>
+    </label>
+  </section>
+
+  <section class="fields grid-2">
+    <label>Plain (default) <textarea id="plain" rows="2" readonly></textarea></label>
+    <label>Tuldik (hosted Diin) <textarea id="tuldik" rows="2"></textarea></label>
+    <label>Respell A <textarea id="respell-a" rows="2"></textarea></label>
+    <label>Respell B <textarea id="respell-b" rows="2"></textarea></label>
+    <label>Respell C <textarea id="respell-c" rows="2"></textarea></label>
+    <label>Meaning <textarea id="meaning" rows="2" readonly></textarea></label>
+  </section>
+  <p id="notes" class="notes"></p>
+
+  <section class="actions">
+    <button type="button" id="play-all" class="primary">Play default + A / B / C</button>
+    <button type="button" id="save-respellings">Save respell A/B/C to lines.csv</button>
+  </section>
+
+  <section class="clips grid-4">
+    <article>
+      <h2>Default</h2>
+      <p class="clip-stats" id="stats-default"></p>
+      <audio id="aud-default" controls></audio>
+      <button type="button" data-play="default">Play</button>
+    </article>
+    <article>
+      <h2 id="label-a">Variant A</h2>
+      <p class="clip-stats" id="stats-a"></p>
+      <audio id="aud-a" controls></audio>
+      <button type="button" data-play="a">Play</button>
+    </article>
+    <article>
+      <h2>Variant B</h2>
+      <p class="clip-stats" id="stats-b"></p>
+      <audio id="aud-b" controls></audio>
+      <button type="button" data-play="b">Play</button>
+    </article>
+    <article>
+      <h2>Variant C</h2>
+      <p class="clip-stats" id="stats-c"></p>
+      <audio id="aud-c" controls></audio>
+      <button type="button" data-play="c">Play</button>
+    </article>
+  </section>
+
+  <section class="pick">
+    <fieldset>
+      <legend>Best sounding / correct stress</legend>
+      <label><input type="radio" name="pick" value="default" /> Default</label>
+      <label><input type="radio" name="pick" value="respell_a" /> Variant A</label>
+      <label><input type="radio" name="pick" value="tuldik" /> Tuldik (hosted)</label>
+      <label><input type="radio" name="pick" value="respell_b" /> Variant B</label>
+      <label><input type="radio" name="pick" value="respell_c" /> Variant C</label>
+      <label><input type="radio" name="pick" value="no difference" /> No difference</label>
+      <label><input type="radio" name="pick" value="all bad" /> All bad</label>
+    </fieldset>
+    <label>Note <input id="note" type="text" /></label>
+    <button type="button" id="save-pick">Save pick to listener_results.csv</button>
+  </section>
+
+  <p id="status" role="status" aria-live="polite"></p>
+
+  <script src="/assets/listener.js" type="module"></script>
+</body>
+</html>
