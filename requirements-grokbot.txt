@@ -1,3 +1,6 @@
-# Hosted relay only: no local voice model or ML runtime.
+# Relay: hosted Boses client plus the local CPU ONNX voice.
 fastapi==0.165.1
 uvicorn==0.55.0
+numpy==2.5.5
+onnxruntime==1.32.0
+onnx==1.18.0
