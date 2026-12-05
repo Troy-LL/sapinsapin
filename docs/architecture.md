@@ -1,6 +1,34 @@
 # Architecture
 
-## Pipeline
+## Grokbot: the implemented device path
+
+Grokbot supplies a completed Tagalog reply and a stable turn ID to
+[`GrokbotClient`](../diin/device.py). The device posts only the reply text and
+reading mode to [`/speak`](../diin/grokbot.py). Default passes the text through;
+Diin applies only native-reviewed context matches in its local SQLite dictionary.
+An unknown or conflicting meaning leaves the word untouched. There is no model
+training, LLM invocation, corpus upload, or secondary voice in this path.
+
+The [Boses adapter](../diin/voice/boses.py) sends text to the
+[SapinSapin speech API](https://boses.sapinsapin.ai/quickstart) using only
+`halohalo/tts-fil` / `FIL_0078`. It splits long replies at natural boundaries
+within 450 characters per call, validates the completed PCM16 mono 24 kHz
+segments, and joins the samples under one WAV header. Failure of any segment
+fails the whole reply. Only the relay owns `SAPIN_API_KEY`. The HTML page uses
+the same endpoint as the robot. The device validates the whole WAV before
+launching its player; a persistent turn ledger suppresses duplicate launches.
+
+Offline, the [corpus workflow](corpus-workflow.md) inventories the actual
+Parquet shards and mines train-only contexts. Only a native-reviewed meaning
+and audible rendering can enter the dictionary. The [Boses evaluation](boses-eval.md)
+separates ten contextual decisions from five same-speaker stress comparisons
+and two listeners' judgments of ten casual lines. No listening scores are
+available yet; the service ships with no unreviewed transforms enabled.
+
+## Research pipeline and legacy listening tester
+
+The local model choices and experiments below describe the earlier Diin
+prototype. They are not fallback backends for Grokbot.
 
 1. Text in (Tagalog and Taglish first).
 2. Dictionary check: living pronunciation entries win over the LLM.
