@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Grokbot voice check · Diin</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231b4332'/%3E%3Cpath d='M9 10v12h5a6 6 0 0 0 0-12zm9-3 5-4' fill='none' stroke='white' stroke-width='3'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/voice.css">
+  <script src="/voice.js" defer></script>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Grokbot voice check</h1>
+      <p>Listen to one Tagalog reply two ways. Both clips use the same Filipino speaker.</p>
+    </header>
+    <label class="field-title" for="reply">Grokbot’s reply</label>
+    <textarea id="reply" rows="3" lang="tl" aria-describedby="hint">Bukas na ang pinto. Bukas tayo aalis.</textarea>
+    <div class="meta"><span id="hint" aria-live="polite">Write a reply or try the example above.</span><span id="count"></span></div>
+    <div id="auth" hidden>
+      <label for="token">Relay access token</label>
+      <input id="token" type="password" autocomplete="off" aria-describedby="token-hint">
+      <p id="token-hint">Use the device token for this relay, not the Boses API key. Then try Play again.</p>
+    </div>
+    <div class="versions">
+      <section data-mode="default" aria-labelledby="default-title">
+        <h2 id="default-title">Default</h2>
+        <p>As Grokbot wrote it.</p>
+        <button type="button">Play Default</button>
+        <p class="status" role="status"></p>
+        <audio controls hidden aria-label="Default clip"></audio>
+        <a download="grokbot-default.wav" hidden>Download Default WAV</a>
+      </section>
+      <section data-mode="diin" aria-labelledby="diin-title">
+        <h2 id="diin-title">Diin</h2>
+        <p>Applies reviewed pronunciations when the context matches.</p>
+        <button type="button">Play Diin</button>
+        <p class="status" role="status"></p>
+        <audio controls hidden aria-label="Diin clip"></audio>
+        <a download="grokbot-diin.wav" hidden>Download Diin WAV</a>
+      </section>
+    </div>
+    <footer>SapinSapin Boses · Filipino · <code>FIL_0078</code> · 24 kHz mono WAV</footer>
+    <noscript>Enable JavaScript to request and compare the clips.</noscript>
+  </main>
+</body>
+</html>
