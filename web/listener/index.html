@@ -3,101 +3,132 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Diin — tweak and listen</title>
+  <title>Diin listening test</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/assets/listener.css" />
 </head>
 <body>
-  <header>
-    <h1>Diin — tweak and listen</h1>
-    <p class="lede">
-      <code>data/lines.csv</code> + <code>config/voice.yaml</code> are the source of truth.
-      Each <strong>Play</strong> re-reads them (no server restart).
+  <header class="site-header">
+    <h1>Diin listening test</h1>
+    <p class="subtitle">Compare pronunciations for the same sentence.</p>
+    <p class="honesty-banner" role="note">
+      Default and variants use the <strong>same voice</strong>. We only change spelling or stress marks—not a different TTS engine.
     </p>
   </header>
 
-  <section class="toolbar">
-    <label>
-      Your name
-      <input id="tester" type="text" autocomplete="name" />
-    </label>
-    <label>
-      Backend
-      <select id="backend"></select>
-    </label>
-    <label id="speaker-wrap">
-      Local speaker
-      <select id="speaker"></select>
-    </label>
-    <label id="hosted-wrap" hidden>
-      Hosted voice
-      <select id="hosted-voice"></select>
-    </label>
-    <button type="button" id="reload-lines" class="primary">Reload lines from disk</button>
-  </section>
+  <main>
+    <section class="step" aria-labelledby="step-setup">
+      <h2 id="step-setup"><span class="step-num">1</span> Setup</h2>
+      <div class="step-fields">
+        <label class="field-grow">
+          Test line
+          <select id="line-select"></select>
+        </label>
+        <label>
+          Voice source
+          <select id="backend"></select>
+        </label>
+      </div>
+    </section>
 
-  <section class="line-picker">
-    <label>
-      Line
-      <select id="line-select"></select>
-    </label>
-  </section>
+    <section class="step" aria-labelledby="step-listen">
+      <h2 id="step-listen"><span class="step-num">2</span> Listen</h2>
+      <div class="listen-callout">
+        <p class="listen-label">Sentence</p>
+        <p id="sentence-display" class="sentence-display">—</p>
+        <p class="listen-label">Listen for</p>
+        <p id="listen-meaning" class="listen-meaning">—</p>
+        <p id="stress-hint" class="stress-hint" hidden></p>
+        <p class="pronunciation-note">
+          Local SpeechT5 may not change stress much. For marked stress (tuldik), use
+          <strong>Sapin cloud</strong> under Setup if you have server access.
+        </p>
+        <p id="notes" class="notes" hidden></p>
+      </div>
+      <div class="play-bar">
+        <button type="button" id="play-all" class="primary">Play all variants</button>
+      </div>
+      <h3 class="visually-hidden">Audio clips</h3>
+      <div class="clips" id="clips-grid">
+        <article class="clip-card" data-slot="default">
+          <h3 class="clip-title">Default</h3>
+          <p class="clip-empty" id="empty-default" hidden>—</p>
+          <audio id="aud-default" controls preload="none"></audio>
+          <p class="clip-details" id="stats-default" hidden></p>
+        </article>
+        <article class="clip-card" data-slot="a">
+          <h3 class="clip-title" id="label-a">Spelling A</h3>
+          <p class="clip-empty" id="empty-a" hidden>Not set</p>
+          <audio id="aud-a" controls preload="none"></audio>
+          <p class="clip-details" id="stats-a" hidden></p>
+        </article>
+        <article class="clip-card" data-slot="b">
+          <h3 class="clip-title">Spelling B</h3>
+          <p class="clip-empty" id="empty-b" hidden>Not set</p>
+          <audio id="aud-b" controls preload="none"></audio>
+          <p class="clip-details" id="stats-b" hidden></p>
+        </article>
+        <article class="clip-card" data-slot="c">
+          <h3 class="clip-title">Spelling C</h3>
+          <p class="clip-empty" id="empty-c" hidden>Not set</p>
+          <audio id="aud-c" controls preload="none"></audio>
+          <p class="clip-details" id="stats-c" hidden></p>
+        </article>
+      </div>
+    </section>
 
-  <section class="fields grid-2">
-    <label>Plain (default) <textarea id="plain" rows="2" readonly></textarea></label>
-    <label>Tuldik (hosted Diin) <textarea id="tuldik" rows="2"></textarea></label>
-    <label>Respell A <textarea id="respell-a" rows="2"></textarea></label>
-    <label>Respell B <textarea id="respell-b" rows="2"></textarea></label>
-    <label>Respell C <textarea id="respell-c" rows="2"></textarea></label>
-    <label>Meaning <textarea id="meaning" rows="2" readonly></textarea></label>
-  </section>
-  <p id="notes" class="notes"></p>
+    <section class="step" aria-labelledby="step-pick">
+      <h2 id="step-pick"><span class="step-num">3</span> Your pick</h2>
+      <fieldset id="pick-fieldset">
+        <legend>Which clip has the correct stress and sounds most natural?</legend>
+        <div class="pick-options" id="pick-options"></div>
+      </fieldset>
+      <label class="field-grow">
+        Note <span class="optional">(optional)</span>
+        <input id="note" type="text" placeholder="What you heard, e.g. A sounds like pi-TO" />
+      </label>
+      <button type="button" id="save-pick" class="primary">Save my pick</button>
+    </section>
 
-  <section class="actions">
-    <button type="button" id="play-all" class="primary">Play default + A / B / C</button>
-    <button type="button" id="save-respellings">Save respell A/B/C to lines.csv</button>
-  </section>
+    <details class="advanced">
+      <summary>Advanced settings</summary>
+      <div class="advanced-body">
+        <p class="advanced-hint">For editors testing spellings. Changes apply on the next Play.</p>
+        <div class="step-fields">
+          <label id="speaker-wrap">
+            Speaker
+            <select id="speaker"></select>
+          </label>
+          <label id="hosted-wrap" hidden>
+            Hosted voice
+            <select id="hosted-voice"></select>
+          </label>
+          <button type="button" id="reload-lines" class="secondary">Reload test lines</button>
+        </div>
+        <div class="fields-grid">
+          <label>Plain (default) <textarea id="plain" rows="2" readonly></textarea></label>
+          <label id="tuldik-wrap">Stress marks (hosted) <textarea id="tuldik" rows="2"></textarea></label>
+          <label>Spelling A <textarea id="respell-a" rows="2"></textarea></label>
+          <label>Spelling B <textarea id="respell-b" rows="2"></textarea></label>
+          <label>Spelling C <textarea id="respell-c" rows="2"></textarea></label>
+        </div>
+        <button type="button" id="save-respellings" class="secondary">Save spellings</button>
+      </div>
+    </details>
 
-  <section class="clips grid-4">
-    <article>
-      <h2>Default</h2>
-      <p class="clip-stats" id="stats-default"></p>
-      <audio id="aud-default" controls></audio>
-      <button type="button" data-play="default">Play</button>
-    </article>
-    <article>
-      <h2 id="label-a">Variant A</h2>
-      <p class="clip-stats" id="stats-a"></p>
-      <audio id="aud-a" controls></audio>
-      <button type="button" data-play="a">Play</button>
-    </article>
-    <article>
-      <h2>Variant B</h2>
-      <p class="clip-stats" id="stats-b"></p>
-      <audio id="aud-b" controls></audio>
-      <button type="button" data-play="b">Play</button>
-    </article>
-    <article>
-      <h2>Variant C</h2>
-      <p class="clip-stats" id="stats-c"></p>
-      <audio id="aud-c" controls></audio>
-      <button type="button" data-play="c">Play</button>
-    </article>
-  </section>
-
-  <section class="pick">
-    <fieldset>
-      <legend>Best sounding / correct stress</legend>
-      <label><input type="radio" name="pick" value="default" /> Default</label>
-      <label><input type="radio" name="pick" value="respell_a" /> Variant A</label>
-      <label><input type="radio" name="pick" value="tuldik" /> Tuldik (hosted)</label>
-      <label><input type="radio" name="pick" value="respell_b" /> Variant B</label>
-      <label><input type="radio" name="pick" value="respell_c" /> Variant C</label>
-      <label><input type="radio" name="pick" value="no difference" /> No difference</label>
-      <label><input type="radio" name="pick" value="all bad" /> All bad</label>
-    </fieldset>
-    <label>Note <input id="note" type="text" /></label>
-    <button type="button" id="save-pick">Save pick to listener_results.csv</button>
-  </section>
+    <details class="help">
+      <summary>How to use</summary>
+      <ol>
+        <li>Choose a test line.</li>
+        <li>Read <strong>Listen for</strong> so you know which meaning the voice should carry.</li>
+        <li>Press <strong>Play all variants</strong> and use headphones.</li>
+        <li>Select the best clip, add a note if helpful, and press <strong>Save my pick</strong>.</li>
+        <li>To try your own spelling, open Advanced, edit Spelling C, then play again.</li>
+      </ol>
+    </details>
+  </main>
 
   <p id="status" role="status" aria-live="polite"></p>
 

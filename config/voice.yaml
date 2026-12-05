@@ -21,8 +21,8 @@ hosted:
 tts_repo: sapinsapin/speecht5_tts-fsc
 vocoder_repo: microsoft/speecht5_hifigan
 
-# active_speaker must match a key under speakers
-active_speaker: long_read
+# active_speaker must match a key under speakers (single-speaker = clearer than mean_16)
+active_speaker: spk_42
 
 speakers:
   long_read:
@@ -40,13 +40,19 @@ speakers:
     type: fsc_speaker_id
     speaker_id: "50"
 
-maxlenratio: 20.0
-threshold: 0.5
+maxlenratio: 22.0
+threshold: 0.52
 
-trim_threshold: 0.08
-trim_keep_ms: 30
+trim_threshold: 0.12
+trim_keep_ms: 50
 trim_tail_ms: 120
 trim_leading_only: true
-tail_pad_ms: 180
-peak_limit: 0.92
-fade_ms: 15
+tail_pad_ms: 220
+peak_limit: 0.85
+fade_ms: 25
+
+# Clarity: remove low rumble/hiss from vocoder (Hz; 0 = off)
+highpass_hz: 95
+
+# Pronunciation: comma pause after respelled stress word (pi-TO, ang…)
+stress_comma_pause: true

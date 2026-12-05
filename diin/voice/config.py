@@ -29,6 +29,8 @@ class VoiceSettings:
     tail_pad_ms: int
     peak_limit: float
     fade_ms: int
+    highpass_hz: float
+    stress_comma_pause: bool
 
 
 def load_voice_settings(path: Path | None = None) -> VoiceSettings:
@@ -55,6 +57,8 @@ def load_voice_settings(path: Path | None = None) -> VoiceSettings:
         tail_pad_ms=int(data.get("tail_pad_ms", 180)),
         peak_limit=float(data.get("peak_limit", 0.92)),
         fade_ms=int(data.get("fade_ms", 15)),
+        highpass_hz=float(data.get("highpass_hz", 0)),
+        stress_comma_pause=bool(data.get("stress_comma_pause", False)),
     )
 
 

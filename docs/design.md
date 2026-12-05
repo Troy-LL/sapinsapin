@@ -1,5 +1,7 @@
 # Design
 
+Listening tester UI tokens and copy: [web/listener/DESIGN.md](../web/listener/DESIGN.md).
+
 ## Main page
 
 - One text box for input.

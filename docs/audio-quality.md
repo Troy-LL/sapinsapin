@@ -35,3 +35,11 @@ Wavs under `samples/audio_quality/baseline/` vs `samples/audio_quality/improved/
 Median default duration rose from **1.31 s** to **1.94 s**. Max peak on default clips fell from **0.893** to **0.516** (`baka_maybe`).
 
 ONNX is not wired in this PR; PyTorch only.
+
+## Default listening setup (2026-12-05)
+
+- `config/voice.yaml`: `active_speaker: spk_42` (not `mean_16`).
+- Bundled x-vectors under `data/speakers/` (from `data/speakers/refs/*.wav`) so Play works without hammering datasets-server.
+- Slightly stronger trim: `trim_threshold: 0.10`, `peak_limit: 0.88`, `tail_pad_ms: 200`.
+
+Refresh embeddings after rate limits clear: `PYTHONPATH=. python scripts/bundle_speakers.py`.

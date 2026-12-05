@@ -2,6 +2,7 @@ from dataclasses import dataclass
 
 import numpy as np
 import torch
+from scipy.signal import butter, sosfiltfilt
 from transformers import SpeechT5ForTextToSpeech, SpeechT5HifiGan, SpeechT5Tokenizer
 
 from diin.voice.config import VoiceSettings, load_voice_settings
@@ -54,6 +55,13 @@ def trim_edges(wav: np.ndarray, settings: VoiceSettings) -> np.ndarray:
     return wav[lo:hi]
 
 
+def _highpass(wav: np.ndarray, hz: float) -> np.ndarray:
+    if hz <= 0 or wav.size < 64:
+        return wav
+    sos = butter(2, hz, btype="high", fs=SAMPLE_RATE, output="sos")
+    return sosfiltfilt(sos, wav.astype(np.float64)).astype(np.float32)
+
+
 def _fade(wav: np.ndarray, settings: VoiceSettings) -> np.ndarray:
     n = int(SAMPLE_RATE * settings.fade_ms / 1000)
     if wav.size < n * 4:
@@ -71,6 +79,7 @@ def postprocess(wav: np.ndarray, settings: VoiceSettings, *, raw: bool = False) 
     x = trim_edges(np.asarray(wav, dtype=np.float32), settings)
     if x.size == 0:
         return x
+    x = _highpass(x, settings.highpass_hz)
     x = _fade(x, settings)
     pad = int(SAMPLE_RATE * settings.tail_pad_ms / 1000)
     x = np.concatenate([x, np.zeros(pad, dtype=np.float32)])

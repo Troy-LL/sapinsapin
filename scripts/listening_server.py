@@ -21,6 +21,7 @@ from diin.voice.config import load_voice_settings
 from diin.voice.hosted import HostedTtsError, api_key_configured
 from diin.voice.render import render_clip
 from diin.voice.synth import get_engine
+from diin.voice.xvector import load_speaker_for_settings
 from diin.voice.wav_io import encode_wav
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -44,6 +45,7 @@ def _lan_ip() -> str | None:
 async def lifespan(app: FastAPI):
     settings = load_voice_settings()
     get_engine(CACHE, settings)
+    load_speaker_for_settings(CACHE, settings.active_speaker, settings.speakers)
     yield
 
 
@@ -144,8 +146,6 @@ def api_save_respellings(line_id: str, body: RespellingsBody):
 
 @app.post("/api/picks")
 def api_log_pick(body: PickBody):
-    if not body.tester.strip():
-        raise HTTPException(status_code=400, detail="Enter your name first.")
     append_listener_pick(
         RESULTS_CSV,
         tester=body.tester,

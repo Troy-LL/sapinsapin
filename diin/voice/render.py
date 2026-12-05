@@ -5,6 +5,7 @@ import numpy as np
 
 from diin.voice.config import VoiceSettings, load_voice_settings, settings_snapshot
 from diin.voice.hosted import HostedTtsError, api_key_configured, synthesize_hosted
+from diin.voice.speak import stress_comma_after_first_word
 from diin.voice.synth import SAMPLE_RATE, synthesize, wav_stats
 
 RenderResult = tuple[np.ndarray, int, str, str | None]
@@ -56,7 +57,10 @@ def render_clip(
         stats = f"{wav_stats(wav)['seconds']:.2f}s @ {sr} Hz (hosted Orpheus)"
         return wav, sr, snap, stats
 
-    wav, _, _ = synthesize(cleaned, cache_dir=cache_dir, settings=cfg, raw_post=raw_post)
+    spoken = cleaned
+    if cfg.stress_comma_pause and cfg.backend != "hosted":
+        spoken = stress_comma_after_first_word(cleaned)
+    wav, _, _ = synthesize(spoken, cache_dir=cache_dir, settings=cfg, raw_post=raw_post)
     st = wav_stats(wav)
     return wav, SAMPLE_RATE, snap, f"{st['seconds']:.2f}s peak {st['peak']:.3f} (local SpeechT5)"
 
