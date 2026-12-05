@@ -42,13 +42,13 @@ Limits: Wiktionary lists roots. Affixed forms (`nabuhay`, `kabataan`) miss looku
 - Second format to test: capitals only (`piTO`). `scripts/kill_test_voice.py` writes both.
 - Glottal stop (`batà`, `punô`): no form chosen yet. FSC transcripts carry no glottal marks, so any symbol is a guess. Kill test 2 can add a variant (trailing `'` or `-`) if the first two formats move stress.
 - Speaker: the mean x-vector of FSC read clips (how halohalo made the card samples). PLD x-vectors from halohalo made the same model stop early in our test.
-- Our run (CPU, 4 cores): about 0.3 s per short sentence. Whisper round-trip of short 4 to 5 word lines is often partial; the card's 6-word sample line round-trips exactly. Nobody has listened for stress yet.
+- Our run (CPU, 4 cores): about 0.3 s per short sentence. Whisper round-trip of short 4 to 5 word lines is often partial; the card's 6-word sample line round-trips exactly. Nobody has listened for stress yet. Counter-evidence ([research.md](research.md)): the tokenizer is SpeechT5's English one and FSC transcripts use capitals only word-initially (28 of 600 sampled), never for stress, so respelling may be inert. Kill test 2 arm A decides.
 
 ### Orpheus (`orpheus-3b-0.1-pretrained-char-pld-fil`, CC-BY-NC, GPU)
 
 - Pass tuldik through. The char frontend lowercases, drops punctuation except `'`, keeps accented letters.
 - Needs the halohalo prompt framing (`frontend_text(text, "char")`, SNAC decode). Base weights are 6.63 GB in bf16, so only the GPU laptop tries it.
-- Stretch only. Same-voice rule applies: Default and Diin both on Orpheus.
+- Kill test 2 arm B: the only SapinSapin voice trained on stress-marked text (PLD), so the most likely to respond. ~2.7 min/sentence on CPU; GPU only in practice. Same-voice rule applies: Default and Diin both on Orpheus. Input must be NFC (decomposed accents are not `\w` and get stripped).
 
 ### Fine-tuning SpeechT5 on stress-annotated text
 
@@ -92,8 +92,8 @@ Every native correction to an AI mark is also logged as a labeled example. After
 
 ## 4. Eval tie-in ([eval.md](eval.md))
 
-- Kill test 1 (stress, floor 8 of 10): the native speaker writes 10 unseen homograph sentences and gold marks before the stress owner sees them. Run steps 1 to 6 above. Optional offline pre-check on TDR benchmark items, which does not replace the native gold.
-- Kill test 2 (audible fix, Default must miss at least 3 that Diin fixes): `scripts/kill_test_voice.py` writes Default and Diin clips for 5 pairs from the same voice. A blind Filipino listener picks the meaning heard.
+- Kill test 1 (stress, floor 8 of 10): 10 unseen sentences from the TDR test benchmark, gold checked by the native speaker (their call wins), who may swap in own sentences for words TDR lacks (`pito`, `aso`). The stress owner does not see them first. Run steps 1 to 6 above.
+- Kill test 2 (audible fix, Default must miss at least 3 that Diin fixes in at least one arm): arm A is `scripts/kill_test_voice.py` (SpeechT5 respelling, CPU); arm B is Orpheus with tuldik (GPU). A blind Filipino listener picks the meaning heard.
 - Results land in `evals/` with date, input, marks, and scores.
 
 ## After the event

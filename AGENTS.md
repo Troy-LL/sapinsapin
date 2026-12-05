@@ -8,6 +8,7 @@ Diin: stress marks (tuldik) on Filipino text before an existing SapinSapin voice
 - Pipeline, voices, BetterGov, dictionary loop → `docs/architecture.md`
 - Web UI screens and interaction → `docs/design.md`
 - Kill tests and floors → `docs/eval.md`
+- Verified facts: voices, tokenizers, TDR, BetterGov → `docs/research.md`
 - Roles, contracts, USB downloads, timeline, merge rules → `docs/team-plan.md`
 - Datasets, lexicons, model licenses and sizes → `docs/data.md`
 - Stress picker, voice respelling, dictionary format, after-event training → `docs/training.md`

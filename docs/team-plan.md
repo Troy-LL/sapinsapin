@@ -88,17 +88,17 @@ python scripts/kill_test_voice.py   # online once: builds scratch/kill_test_voic
 
 | Time | P1 | P2 | P3 | P4 | P5 | P6 |
 | --- | --- | --- | --- | --- | --- | --- |
-| T+0:00 | Hand out USB, freeze repo layout | Prompt v1 | Parse kaikki to `diin.tsv` | Run `kill_test_voice.py` | Write 10 unseen homograph sentences + gold | Page skeleton |
-| T+0:20 | Shuffle and rename the 5 pairs of clips | Run kill test 1 on P5's 10 | Hand P2 candidate lists | Hand clips to P1 | Blind listener (recruit a non-team Filipino) | Stub server calls |
+| T+0:00 | Hand out USB, freeze repo layout | Prompt v1 | Parse kaikki to `diin.tsv` | Arm A: run `kill_test_voice.py`. Arm B (GPU laptop): start Orpheus on the same 5 pairs | Pick 10 TDR test sentences, check gold, swap in own for missing words | Page skeleton |
+| T+0:20 | Shuffle and rename both arms' clips | Run kill test 1 on P5's 10 | Hand P2 candidate lists | Hand clips to P1 (Orpheus late is fine until T+0:30) | Blind listener (recruit a non-team Filipino) | Stub server calls |
 | T+0:30 | **Go/no-go** on both kill tests ([eval.md](eval.md)) | | | | Scores to `evals/` | |
 | T+0:30 to 1:30 | Server wiring, stubs | `/mark` real | Lexicon lookup API, override rule | `/speak` real, respell adapter | Second gold set for the live demo; homograph list for judges | Text box, two buttons, highlights |
 | T+1:30 | **First end-to-end** on P1's laptop | | | | Listen and log failures | |
-| T+1:30 to 2:30 | Fix integration | Few-shot from P5's corrections | Lola loop: record, STT draft, confirm | Orpheus try (GPU only) or Space voice | Elder or native recordings for the loop | BetterGov flood line, Lola screen |
+| T+1:30 to 2:30 | Fix integration | Few-shot from P5's corrections | Lola loop: record, STT draft, confirm | Pre-render with the passing arm's voice | Elder or native recordings for the loop | BetterGov flood line, Lola screen |
 | T+2:30 | **Feature freeze** | | | | | |
 | T+2:30 to 3:00 | Pre-generate prepared lines | Lock prompt | Lock lexicon | Lock voice | Final listen | Run log fallback |
 | T+3:00 to 3:30 | Rehearse twice; demo | | | | | |
 
-If kill test 1 fails: P2 narrows to lexicon + RoBERTa picker on TDR homographs. If kill test 2 fails: the idea drops per [eval.md](eval.md); do not swap voices ([decision 001](decisions/001-same-voice-honesty.md)).
+If kill test 1 fails: P2 narrows to lexicon + RoBERTa picker on TDR homographs. If kill test 2 fails in both arms: the idea drops per [eval.md](eval.md); do not swap voices ([decision 001](decisions/001-same-voice-honesty.md)).
 
 ## Merge plan
 
