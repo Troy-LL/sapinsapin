@@ -12,7 +12,7 @@ Raspy voice, clips feel short (about 0.96 to 1.95 s on full sentences). Matches 
 | --- | --- |
 | Single-speaker x-vector (default) | Mean of 16 FSC speakers smears timbre. On `Lumikas na po…`, mean embedding peaked at **0.752**; single-speaker **0.357** at similar length. |
 | `maxlenratio=20` (was 12) | More headroom before early stop (halohalo documents unreliable stop token). |
-| Trim leading/trailing hiss | From halohalo `tts-ws` (8% of peak frame RMS). |
+| Trim leading hiss only (`trim_leading_only: true`) | Full trim cut `Maraming a-SO…` at a quiet gap after `a-SO`, dropping `sa kusina` (~0.84 s vs ~2 s raw). |
 | 15 ms fade, 180 ms tail pad, peak limit 0.92 | Softer onsets, no abrupt file end, less clipping. |
 
 Reproduce baseline: `PYTHONPATH=. python scripts/generate_clips.py --out … --xvector mean --raw`.

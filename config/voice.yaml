@@ -1,0 +1,52 @@
+# Read on every synthesize (edit and re-play without restarting the harness).
+# backend: local (SpeechT5 CPU) | hosted (Sapin API — needs SAPIN_API_KEY on the server)
+backend: local
+
+hosted:
+  api_base: https://api.nyolab.ai
+  model: halohalo/tts-fil
+  voice: FIL_0084
+  voices:
+    - FIL_0078
+    - FIL_0081
+    - FIL_0079
+    - FIL_0113
+    - FIL_0107
+    - FIL_0135
+    - FIL_0084
+    - FIL_0051
+    - FIL_0059
+    - FIL_0115
+
+tts_repo: sapinsapin/speecht5_tts-fsc
+vocoder_repo: microsoft/speecht5_hifigan
+
+# active_speaker must match a key under speakers
+active_speaker: long_read
+
+speakers:
+  long_read:
+    type: auto_long
+  mean_16:
+    type: mean
+  # FSC speaker ids from the test split (built on first use, cached under output/.cache/speakers/)
+  spk_42:
+    type: fsc_speaker_id
+    speaker_id: "42"
+  spk_35:
+    type: fsc_speaker_id
+    speaker_id: "35"
+  spk_50:
+    type: fsc_speaker_id
+    speaker_id: "50"
+
+maxlenratio: 20.0
+threshold: 0.5
+
+trim_threshold: 0.08
+trim_keep_ms: 30
+trim_tail_ms: 120
+trim_leading_only: true
+tail_pad_ms: 180
+peak_limit: 0.92
+fade_ms: 15

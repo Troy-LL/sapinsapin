@@ -4,19 +4,10 @@ import numpy as np
 import torch
 from transformers import SpeechT5ForTextToSpeech, SpeechT5HifiGan, SpeechT5Tokenizer
 
-from diin.voice.xvector import load_xvector
+from diin.voice.config import VoiceSettings, load_voice_settings
+from diin.voice.xvector import load_speaker_for_settings
 
 SAMPLE_RATE = 16000
-TTS_REPO = "sapinsapin/speecht5_tts-fsc"
-VOCODER_REPO = "microsoft/speecht5_hifigan"
-# halohalo serving default; stop token is unreliable on these checkpoints.
-MAXLENRATIO = 20.0
-TRIM_THRESHOLD = 0.08
-TRIM_KEEP_MS = 30
-TRIM_TAIL_MS = 120
-TAIL_PAD_MS = 180
-PEAK_LIMIT = 0.92
-FADE_MS = 15
 
 
 @dataclass
@@ -24,22 +15,24 @@ class Engine:
     tokenizer: SpeechT5Tokenizer
     model: SpeechT5ForTextToSpeech
     vocoder: SpeechT5HifiGan
-    speaker: torch.Tensor
-    xvector_meta: dict
 
 
-def load_engine(cache_dir, tts_repo: str = TTS_REPO, vocoder_repo: str = VOCODER_REPO,
-                xvector_mode: str = "single") -> Engine:
+_models: dict[tuple[str, str], Engine] = {}
+
+
+def get_engine(cache_dir, settings: VoiceSettings | None = None) -> Engine:
     from pathlib import Path
-    cache = Path(cache_dir)
-    speaker, meta = load_xvector(cache, mode=xvector_mode)
-    tokenizer = SpeechT5Tokenizer.from_pretrained(tts_repo)
-    model = SpeechT5ForTextToSpeech.from_pretrained(tts_repo).eval()
-    vocoder = SpeechT5HifiGan.from_pretrained(vocoder_repo).eval()
-    return Engine(tokenizer, model, vocoder, speaker, meta)
+    settings = settings or load_voice_settings()
+    key = (settings.tts_repo, settings.vocoder_repo)
+    if key not in _models:
+        tokenizer = SpeechT5Tokenizer.from_pretrained(settings.tts_repo)
+        model = SpeechT5ForTextToSpeech.from_pretrained(settings.tts_repo).eval()
+        vocoder = SpeechT5HifiGan.from_pretrained(settings.vocoder_repo).eval()
+        _models[key] = Engine(tokenizer, model, vocoder)
+    return _models[key]
 
 
-def trim_edges(wav: np.ndarray) -> np.ndarray:
+def trim_edges(wav: np.ndarray, settings: VoiceSettings) -> np.ndarray:
     n = max(1, SAMPLE_RATE // 50)
     usable = wav.size - wav.size % n
     if usable < n * 2:
@@ -49,18 +42,20 @@ def trim_edges(wav: np.ndarray) -> np.ndarray:
     peak = float(rms.max())
     if peak <= 0.0:
         return wav[:0]
-    voiced = np.nonzero(rms > peak * TRIM_THRESHOLD)[0]
+    voiced = np.nonzero(rms > peak * settings.trim_threshold)[0]
     if voiced.size == 0:
         return wav
-    pre = max(1, int(SAMPLE_RATE * TRIM_KEEP_MS / 1000) // n)
-    post = max(1, int(SAMPLE_RATE * TRIM_TAIL_MS / 1000) // n)
+    pre = max(1, int(SAMPLE_RATE * settings.trim_keep_ms / 1000) // n)
     lo = max(0, int(voiced[0]) - pre) * n
+    if settings.trim_leading_only:
+        return wav[lo:]
+    post = max(1, int(SAMPLE_RATE * settings.trim_tail_ms / 1000) // n)
     hi = min(wav.size, (int(voiced[-1]) + 1 + post) * n)
     return wav[lo:hi]
 
 
-def _fade(wav: np.ndarray) -> np.ndarray:
-    n = int(SAMPLE_RATE * FADE_MS / 1000)
+def _fade(wav: np.ndarray, settings: VoiceSettings) -> np.ndarray:
+    n = int(SAMPLE_RATE * settings.fade_ms / 1000)
     if wav.size < n * 4:
         return wav
     out = wav.copy()
@@ -70,18 +65,18 @@ def _fade(wav: np.ndarray) -> np.ndarray:
     return out
 
 
-def postprocess(wav: np.ndarray, *, raw: bool = False) -> np.ndarray:
+def postprocess(wav: np.ndarray, settings: VoiceSettings, *, raw: bool = False) -> np.ndarray:
     if raw:
         return np.asarray(wav, dtype=np.float32)
-    x = trim_edges(np.asarray(wav, dtype=np.float32))
+    x = trim_edges(np.asarray(wav, dtype=np.float32), settings)
     if x.size == 0:
         return x
-    x = _fade(x)
-    pad = int(SAMPLE_RATE * TAIL_PAD_MS / 1000)
+    x = _fade(x, settings)
+    pad = int(SAMPLE_RATE * settings.tail_pad_ms / 1000)
     x = np.concatenate([x, np.zeros(pad, dtype=np.float32)])
     peak = float(np.max(np.abs(x)))
-    if peak > PEAK_LIMIT:
-        x = x * (PEAK_LIMIT / peak)
+    if peak > settings.peak_limit:
+        x = x * (settings.peak_limit / peak)
     return x
 
 
@@ -96,20 +91,29 @@ def wav_stats(wav: np.ndarray) -> dict:
 
 
 def synthesize(
-    engine: Engine,
     text: str,
     *,
+    cache_dir,
+    settings: VoiceSettings | None = None,
     raw_post: bool = False,
-    maxlenratio: float | None = None,
-) -> np.ndarray:
+) -> tuple[np.ndarray, VoiceSettings, dict]:
+    from pathlib import Path
+    settings = settings or load_voice_settings()
+    cache = Path(cache_dir)
+    engine = get_engine(cache, settings)
+    speaker, spk_meta = load_speaker_for_settings(
+        cache, settings.active_speaker, settings.speakers,
+    )
     ids = engine.tokenizer(text, return_tensors="pt")["input_ids"]
     if engine.tokenizer.unk_token_id in ids:
         raise ValueError(f"tokenizer dropped characters in {text!r}; use respelling, not tuldik")
     with torch.no_grad():
         wav = engine.model.generate_speech(
             ids,
-            engine.speaker,
+            speaker,
             vocoder=engine.vocoder,
-            maxlenratio=maxlenratio if maxlenratio is not None else MAXLENRATIO,
+            maxlenratio=settings.maxlenratio,
+            threshold=settings.threshold,
         ).numpy()
-    return postprocess(wav, raw=raw_post)
+    out = postprocess(wav, settings, raw=raw_post)
+    return out, settings, spk_meta

@@ -8,3 +8,4 @@ scipy
 speechbrain
 gradio>=4.0
 huggingface_hub
+pyyaml

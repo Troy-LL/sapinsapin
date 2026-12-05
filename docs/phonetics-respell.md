@@ -6,8 +6,8 @@ SpeechT5 cannot read `á/à/â` (they become `<unk>`). Diin feeds **respelled** 
 
 | Style | Example (`pitó`) | In generate? | Notes |
 | --- | --- | --- | --- |
-| Hyphen + stressed syllable caps | `pi-TO` | Yes (column `respelled`) | Matches `docs/training.md` and kill-test script. Easy for spreadsheet editors. |
-| Caps only, no hyphen | `piTO` | No (run `scripts/kill_test_voice.py` for extras) | Same tokenizer tokens as hyphen form; listening may not differ. |
+| Hyphen + stressed syllable caps | `pi-TO` | Yes (`respell_a` in `data/lines.csv`) | Primary clip in `generate_clips.py`. |
+| Alternate guesses | `piTO`, `Pi-TO` | `respell_b`, `respell_c` | Harness plays them side by side with Default. |
 | Doubled vowel | `piito` | Not in CSV | No evidence it helps; not run in this PR. |
 | Tuldik in text | `pitó` | Never for SpeechT5 | Stripped to `pit` by tokenizer. |
 

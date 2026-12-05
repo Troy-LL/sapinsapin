@@ -19,29 +19,41 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 
 First run downloads SpeechT5 (~630 MB) and builds a speaker embedding from FSC read speech (needs network once).
 
-## Generate clips
+### Optional: hosted Sapin voice (Orpheus, stress marks)
 
-Edit `data/lines.csv` in a spreadsheet (columns: `id`, `plain`, `tuldik`, `respelled`, `meaning`, `notes`). Then:
+The listening harness can call SapinSapin's preview API (`halohalo/tts-fil`, 24 kHz). The API key never goes to the browser: the Python server proxies `POST https://api.nyolab.ai/v1/audio/speech`.
+
+```bash
+export SAPIN_API_KEY='your-key-from-boses.sapinsapin.ai'
+PYTHONPATH=. .venv/bin/python scripts/test_harness.py
+```
+
+Without `SAPIN_API_KEY`, only **local** SpeechT5 is offered. On **hosted**, Diin sends **tuldik** text (e.g. `Pitó`); on **local**, Diin uses **respellings** from `data/lines.csv`. Pick backend and `FIL_*` voice in the tester page; picks log `backend` and `hosted_voice`.
+
+## Tweak and listen (non-technical, ~30 seconds)
+
+1. **Setup once:** `python3 -m venv .venv && .venv/bin/pip install -r requirements.txt`
+2. **Start the tester page:** `PYTHONPATH=. .venv/bin/python scripts/test_harness.py` and open the URL shown (usually `http://127.0.0.1:7860`).
+3. **Loop:** pick **local** or **hosted** backend, edit respellings (local) or tuldik (hosted), hit **Play**. Edit `data/lines.csv` or `config/voice.yaml` and play again — no restart. Use **Reload lines from disk** after spreadsheet saves.
+
+Picks go to `data/listener_results.csv` with the exact respelling text and voice settings used. **Save respell A/B/C to lines.csv** writes your edits back to the spreadsheet file.
+
+## Generate clips (batch)
+
+`data/lines.csv` + `config/voice.yaml` are the only inputs:
 
 ```bash
 PYTHONPATH=. .venv/bin/python scripts/generate_clips.py
 ```
 
-Writes `output/clips/{id}__default.wav` and `{id}__diin.wav` plus `output/clips/index.csv`.
-
-## Listening test (non-technical testers)
-
-One command after setup:
-
-```bash
-PYTHONPATH=. .venv/bin/python scripts/test_harness.py
-```
-
-Open the URL shown (usually `http://127.0.0.1:7860`). Pick a line, play **Default** vs **Diin**, submit a choice; answers append to `data/listener_results.csv`. Optional blind A/B and a custom sentence box.
+Writes `output/clips/{id}__default.wav` and `{id}__diin.wav` (uses `respell_a`) plus `index.csv`.
 
 ## Voice
 
-SpeechT5 on CPU (`sapinsapin/speecht5_tts-fsc`). ONNX export exists but this repo uses PyTorch for generate + test. Same voice for Default and Diin; stress goes in via respelling (`pitó` → `pi-TO`). See `docs/phonetics-respell.md` and `docs/audio-quality.md`.
+- **Local (default):** SpeechT5 on CPU (`sapinsapin/speecht5_tts-fsc`). Stress via respelling (`pitó` → `pi-TO`). Settings in `config/voice.yaml`.
+- **Hosted (optional):** Sapin API `halohalo/tts-fil` (Orpheus 3B Filipino, stress-trained). Stress via tuldik in the CSV. Preview API; errors surface in the harness status line.
+
+See `docs/phonetics-respell.md` and `docs/audio-quality.md`.
 
 ## Demo (event)
 
