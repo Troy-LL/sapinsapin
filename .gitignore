@@ -1,4 +1,5 @@
 scratch/
+models/
 .env
 .env.*
 node_modules/
