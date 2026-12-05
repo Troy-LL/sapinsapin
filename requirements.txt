@@ -6,6 +6,8 @@ soundfile
 numpy
 scipy
 speechbrain
+fastapi
+uvicorn[standard]
 gradio>=4.0
 huggingface_hub
 pyyaml

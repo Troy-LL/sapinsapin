@@ -19,28 +19,41 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 
 First run downloads SpeechT5 (~630 MB) and builds a speaker embedding from FSC read speech (needs network once).
 
+## Start the listening tester (one command)
+
+```bash
+PYTHONPATH=. .venv/bin/python scripts/listening_server.py
+```
+
+The script prints two URLs:
+
+- **On this laptop:** `http://127.0.0.1:8765/`
+- **Same Wi-Fi:** `http://<your-laptop-LAN-IP>:8765/` (phones/tablets on the event Wi-Fi open this; the laptop must stay running and allow incoming connections on port **8765**)
+
+Plain HTML in the browser talks to a local FastAPI server that loads SpeechT5 **once** and re-reads `data/lines.csv` + `config/voice.yaml` on every **Play** (no restart).
+
+Optional Gradio UI (same backend files): `PYTHONPATH=. .venv/bin/python scripts/test_harness.py`
+
 ### Optional: hosted Sapin voice (Orpheus, stress marks)
 
-The listening harness can call SapinSapin's preview API (`halohalo/tts-fil`, 24 kHz). The API key never goes to the browser: the Python server proxies `POST https://api.nyolab.ai/v1/audio/speech`.
+Set `SAPIN_API_KEY` on the laptop **before** starting the server. The key stays server-side; the page only hits `/api/synthesize`.
 
 ```bash
 export SAPIN_API_KEY='your-key-from-boses.sapinsapin.ai'
-PYTHONPATH=. .venv/bin/python scripts/test_harness.py
+PYTHONPATH=. .venv/bin/python scripts/listening_server.py
 ```
 
-Without `SAPIN_API_KEY`, only **local** SpeechT5 is offered. On **hosted**, Diin sends **tuldik** text (e.g. `Pitó`); on **local**, Diin uses **respellings** from `data/lines.csv`. Pick backend and `FIL_*` voice in the tester page; picks log `backend` and `hosted_voice`.
+On **hosted**, Diin uses **tuldik** from the CSV; on **local**, Diin uses **respell_a/b/c**.
 
 ## Tweak and listen (non-technical, ~30 seconds)
 
-1. **Setup once:** `python3 -m venv .venv && .venv/bin/pip install -r requirements.txt`
-2. **Start the tester page:** `PYTHONPATH=. .venv/bin/python scripts/test_harness.py` and open the URL shown (usually `http://127.0.0.1:7860`).
-3. **Loop:** pick **local** or **hosted** backend, edit respellings (local) or tuldik (hosted), hit **Play**. Edit `data/lines.csv` or `config/voice.yaml` and play again — no restart. Use **Reload lines from disk** after spreadsheet saves.
+1. **Setup once** (command above).
+2. **Open the URL** the start command prints (laptop or same Wi-Fi).
+3. **Loop:** pick a line → edit respellings (or tuldik for hosted) → **Play** → **Save respell A/B/C** or log a pick. After editing the spreadsheet on disk, click **Reload lines from disk**. Change `config/voice.yaml` (speaker, `tail_pad_ms`, …) and **Play** again — no server restart.
 
-Picks go to `data/listener_results.csv` with the exact respelling text and voice settings used. **Save respell A/B/C to lines.csv** writes your edits back to the spreadsheet file.
+Picks append to `data/listener_results.csv` with your name, exact respelling text, backend, and voice settings JSON.
 
 ## Generate clips (batch)
-
-`data/lines.csv` + `config/voice.yaml` are the only inputs:
 
 ```bash
 PYTHONPATH=. .venv/bin/python scripts/generate_clips.py
@@ -51,9 +64,18 @@ Writes `output/clips/{id}__default.wav` and `{id}__diin.wav` (uses `respell_a`) 
 ## Voice
 
 - **Local (default):** SpeechT5 on CPU (`sapinsapin/speecht5_tts-fsc`). Stress via respelling (`pitó` → `pi-TO`). Settings in `config/voice.yaml`.
-- **Hosted (optional):** Sapin API `halohalo/tts-fil` (Orpheus 3B Filipino, stress-trained). Stress via tuldik in the CSV. Preview API; errors surface in the harness status line.
+- **Hosted (optional):** Sapin API `halohalo/tts-fil` (Orpheus 3B Filipino, stress-trained). Stress via tuldik in the CSV.
+
+**In-browser ONNX (not built here):** `sapinsapin/speecht5_tts-fsc-ONNX` targets Transformers.js, but a full browser pipeline still needs the HiFi-GAN vocoder, an FSC speaker x-vector, and a few hundred MB of WASM — more than a quick hackathon add-on.
 
 See `docs/phonetics-respell.md` and `docs/audio-quality.md`.
+
+## Verify live reload (developers)
+
+```bash
+PYTHONPATH=. python scripts/verify_live_reload.py
+PYTHONPATH=. python -m unittest tests/test_listening_server.py -v
+```
 
 ## Demo (event)
 
@@ -83,6 +105,6 @@ See `docs/phonetics-respell.md` and `docs/audio-quality.md`.
 - [docs/audio-quality.md](docs/audio-quality.md): raspiness and truncation fixes
 - [docs/research.md](docs/research.md): verified facts on voices, TDR, BetterGov
 - [docs/team-plan.md](docs/team-plan.md): 6-person split, contracts, USB downloads, timeline
-- [docs/data.md](docs/data.md): datasets, lexicons, licenses
+- [docs/data.md](docs/data.md): datasets, licenses
 - [docs/training.md](docs/training.md): stress marker, voice respelling, dictionary format
 - [docs/decisions/](docs/decisions/): locked choices

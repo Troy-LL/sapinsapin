@@ -1,0 +1,128 @@
+:root {
+  font-family: system-ui, sans-serif;
+  line-height: 1.45;
+  color: #1a1a1a;
+  background: #f6f4ef;
+}
+
+body {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 1rem 1.25rem 2rem;
+}
+
+h1 {
+  margin: 0 0 0.25rem;
+  font-size: 1.5rem;
+}
+
+.lede {
+  margin: 0 0 1rem;
+  color: #444;
+}
+
+.toolbar,
+.line-picker,
+.actions,
+.pick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+  align-items: end;
+  margin-bottom: 1rem;
+}
+
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.9rem;
+}
+
+input[type="text"],
+select,
+textarea {
+  font: inherit;
+  padding: 0.35rem 0.5rem;
+  border: 1px solid #bbb;
+  border-radius: 4px;
+  min-width: 12rem;
+}
+
+textarea {
+  resize: vertical;
+  width: 100%;
+}
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 0.75rem 1rem;
+}
+
+.grid-4 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+}
+
+.clips article {
+  background: #fff;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  padding: 0.75rem;
+}
+
+.clips h2 {
+  margin: 0 0 0.35rem;
+  font-size: 1rem;
+}
+
+.clip-stats {
+  font-size: 0.8rem;
+  color: #555;
+  min-height: 1.2em;
+  margin: 0 0 0.35rem;
+}
+
+audio {
+  width: 100%;
+  margin-bottom: 0.5rem;
+}
+
+button {
+  font: inherit;
+  padding: 0.45rem 0.75rem;
+  border-radius: 6px;
+  border: 1px solid #888;
+  background: #fff;
+  cursor: pointer;
+}
+
+button.primary {
+  background: #1b4332;
+  color: #fff;
+  border-color: #1b4332;
+}
+
+button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.notes {
+  color: #555;
+  font-size: 0.9rem;
+}
+
+#status {
+  margin-top: 1rem;
+  padding: 0.5rem 0.75rem;
+  background: #fff;
+  border-left: 4px solid #40916c;
+  min-height: 1.5em;
+}
+
+#status.error {
+  border-left-color: #c1121f;
+}
