@@ -18,6 +18,7 @@ Open lexicons, corpora, and tools for Filipino (Tagalog) stress, plus Cebuano. C
 - Our check: 2,627 lowercase single words have two or more stress spellings across entries. Examples: `buhay` (life) vs `buháy` (alive); `pito` (whistle) vs `pitó` (seven); `batà` (child) vs `batá` (endure) vs `bata` (house gown); `aso` (dog) vs `asó` (smoke).
 - Fields Diin reads: `word`, `forms[tags=canonical]`, `sounds[].ipa`, `hyphenations[].parts`, `senses[].glosses`.
 - Cite Wiktextract (Ylonen, LREC 2022) per kaikki.org.
+- Built lexicon: [`data/lexicon/diin.tsv`](../data/lexicon/diin.tsv) and the homograph list [`data/lexicon/homographs.tsv`](../data/lexicon/homographs.tsv). Counts, the CC BY-SA share-alike note, and the rebuild command are in [lexicon.md](lexicon.md).
 
 ### Wiktionary Cebuano (kaikki.org)
 
