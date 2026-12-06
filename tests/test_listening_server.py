@@ -18,6 +18,16 @@ class ListeningServerTests(unittest.TestCase):
 
         self.client = TestClient(app)
 
+    def test_landing_route(self):
+        res = self.client.get("/")
+        self.assertEqual(res.status_code, 200)
+        self.assertIn(b"stress marks for Filipino voices", res.content)
+
+    def test_listener_route(self):
+        res = self.client.get("/listen")
+        self.assertEqual(res.status_code, 200)
+        self.assertIn(b"Diin listening test", res.content)
+
     def test_list_lines(self):
         res = self.client.get("/api/lines")
         self.assertEqual(res.status_code, 200)

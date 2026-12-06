@@ -1,0 +1,32 @@
+.stress-acute {
+  color: var(--accent-stress);
+  font-weight: inherit;
+}
+
+.stress-grave {
+  color: var(--accent-stress);
+  font-weight: inherit;
+}
+
+.stress-highlight {
+  background: var(--accent-mark-bg);
+  border-radius: 4px;
+  padding: 0 0.12em;
+}
+
+.word-pair {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.word-pair .plain {
+  color: var(--color-muted-fg);
+  font-size: 0.9375rem;
+}
+
+.word-pair .marked {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--color-primary);
+}

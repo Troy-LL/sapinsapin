@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Diin adds stress marks to Filipino text before TTS, so the same voice reads Tagalog with the right meaning." />
+  <title>Diin: stress marks for Filipino voices</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/shared/tokens.css" />
+  <link rel="stylesheet" href="/shared/site-nav.css" />
+  <link rel="stylesheet" href="/shared/stress.css" />
+  <link rel="stylesheet" href="/landing/assets/landing.css" />
+</head>
+<body class="site-shell landing">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-top">
+    <div class="site-top__inner">
+      <a class="site-brand" href="/">
+        <span class="site-brand__name">Di<span class="stress-acute">í</span>n</span>
+        <span class="site-brand__tag">stress marks for Filipino voices</span>
+      </a>
+      <nav class="site-nav site-nav--anchors" aria-label="Page sections">
+        <a href="#how-it-works">How it works</a>
+        <a href="#who-it-helps">Who it helps</a>
+        <a href="#honest-limits">Honest limits</a>
+      </nav>
+      <a class="btn btn--primary" href="/listen">Try Diin</a>
+    </div>
+  </header>
+
+  <main id="main" class="landing-page">
+    <section id="demo" class="landing-section landing-section--tight" aria-labelledby="hero-title">
+      <div class="hero">
+        <div class="hero__copy">
+          <p class="eyebrow">Our languages lane · Tagalog and Taglish first</p>
+          <h1 id="hero-title">
+            Pito or pit<span class="stress-acute">ó</span>? Whistle or seven. AI voices can't hear the difference yet.
+          </h1>
+          <p class="hero__lead">
+            Diin adds the right stress marks to Filipino text before it reaches an existing voice,
+            so the same voice stops reading our words like a foreigner reading off a card.
+          </p>
+          <div class="hero__actions">
+            <a class="btn btn--primary" href="#demo-card">Hear the difference</a>
+            <a class="btn btn--outline" href="#lola">Add a Lola's word</a>
+          </div>
+        </div>
+
+        <div id="demo-card" class="demo-card" tabindex="-1">
+          <p class="demo-card__label">Same line, same voice</p>
+          <div class="demo-row">
+            <p class="demo-row__title">Default reading</p>
+            <p class="demo-row__text" id="text-default">Pito ang anak nila.</p>
+            <div class="demo-row__actions">
+              <button type="button" class="btn btn--outline btn--play" id="play-default" data-mode="default" aria-describedby="play-status">
+                <span class="icon-play" aria-hidden="true"></span>
+                Play default
+              </button>
+            </div>
+          </div>
+          <div class="demo-row">
+            <p class="demo-row__title">After Diin</p>
+            <p class="demo-row__text">
+              <span class="stress-highlight">Pit<span class="stress-acute">ó</span></span> ang anak nila.
+            </p>
+            <p class="demo-row__gloss">They have seven kids. Pitó means seven. Pito means whistle.</p>
+            <div class="demo-row__actions">
+              <button type="button" class="btn btn--primary btn--play" id="play-diin" data-mode="diin" aria-describedby="play-status">
+                <span class="icon-play" aria-hidden="true"></span>
+                Play Diin
+              </button>
+            </div>
+          </div>
+          <p class="demo-footnote" role="note">
+            Both clips come from the same SapinSapin voice on this laptop—we only change spelling or stress marks,
+            not a different TTS engine. If live synth is slow, we fall back to logged sample files.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section id="meaning" class="landing-section" aria-labelledby="meaning-title">
+      <h2 id="meaning-title" class="section-title">In Filipino, stress changes meaning</h2>
+      <p class="section-lead">
+        Most AI voices read Tagalog flat—they miss where stress falls and where the glottal stop belongs.
+        One syllable can flip life into alive, whistle into seven.
+      </p>
+      <ul class="homograph-grid">
+        <li class="homograph-card">
+          <div class="word-pair">
+            <span class="plain">buhay — life</span>
+            <span class="marked">buh<span class="stress-acute">á</span>y — alive</span>
+          </div>
+        </li>
+        <li class="homograph-card">
+          <div class="word-pair">
+            <span class="plain">pito — whistle</span>
+            <span class="marked">pit<span class="stress-acute">ó</span> — seven</span>
+          </div>
+        </li>
+        <li class="homograph-card">
+          <div class="word-pair">
+            <span class="plain">bat<span class="stress-grave">à</span> — child</span>
+            <span class="marked">bat<span class="stress-acute">á</span> — endure</span>
+          </div>
+        </li>
+      </ul>
+    </section>
+
+    <section id="how-it-works" class="landing-section" aria-labelledby="how-title">
+      <h2 id="how-title" class="section-title">How it works</h2>
+      <p class="section-lead">We are not training a new voice from scratch. We fix the text before it hits speech.</p>
+      <ol class="steps">
+        <li class="step-card">
+          <span class="step-card__num">Step 1</span>
+          <h3>Start with your sentence</h3>
+          <p>Paste Tagalog or Taglish—the kind you'd send to any Filipino-capable TTS.</p>
+        </li>
+        <li class="step-card">
+          <span class="step-card__num">Step 2</span>
+          <h3>Diin adds stress</h3>
+          <p>Marks or respellings point the model at the reading you mean, homographs and all.</p>
+        </li>
+        <li class="step-card">
+          <span class="step-card__num">Step 3</span>
+          <h3>Same voice speaks</h3>
+          <p>Default and Diin both run through the same SapinSapin stack—you hear flat vs fixed.</p>
+        </li>
+      </ol>
+    </section>
+
+    <section id="who-it-helps" class="landing-section" aria-labelledby="who-title">
+      <h2 id="who-title" class="section-title">Who it helps</h2>
+      <div class="who-grid">
+        <article class="who-card">
+          <h3>A Lola who tunes out</h3>
+          <p>
+            When a phone butchers stress on her language, she stops listening.
+            Diin is the layer that makes the same assistant sound like it respects how words are really said.
+          </p>
+        </article>
+        <article class="who-card">
+          <h3>Her grandkid in Cebu</h3>
+          <p>
+            Apps often sound right only in English. Our lane starts Tagalog and Taglish;
+            Bisaya uses the same method next—not a working product toggle today.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <section id="lola" class="landing-section" aria-labelledby="lola-title">
+      <div class="lola-panel">
+        <h2 id="lola-title" class="section-title" style="max-width: none; margin-bottom: 0.5rem;">Add a Lola's word</h2>
+        <p>
+          The dictionary loop: record or type a word → draft spelling → a native speaker confirms stress →
+          save → replay through Diin with the same voice.
+        </p>
+        <p><strong>Not built in this repo yet.</strong> Still stubbed: full community dictionary, accounts,
+          and the capture UI. The <a href="/listen">listening test</a> is live for homograph lines today.</p>
+        <ul>
+          <li>Prepared demo lines and team picks ship now.</li>
+          <li>One-off family words are the next slice after stress is proven.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="honest-limits" class="landing-section" aria-labelledby="limits-title">
+      <h2 id="limits-title" class="section-title">Honest limits</h2>
+      <ul class="limits-list">
+        <li>Tagalog and Taglish first. Cebuano/Bisaya is one prepared clip—not a live feature yet.</li>
+        <li>On this laptop, SpeechT5 may not change perceived stress much; respelling is what we're testing.</li>
+        <li>SapinSapin PLD-trained voices are research-only (CC-BY-NC)—fine for the demo, not a deployment default.</li>
+        <li>Zero-shot small LLMs still fail Tagalog stress restoration; our stress model has its own kill tests.</li>
+        <li>Hosted Sapin cloud (tuldik on the wire) needs <code>SAPIN_API_KEY</code> on the server—not in the browser.</li>
+      </ul>
+    </section>
+  </main>
+
+  <p id="play-status" role="status" aria-live="polite"></p>
+  <audio id="hero-audio" class="visually-hidden" preload="none"></audio>
+
+  <footer class="site-footer">
+    <p>December 5, 2026 · SapinSapin AI · BetterGov.PH · The Philippine AI Report</p>
+    <p><a href="/listen">Open the listening test</a> · Compare Default vs spellings on eight homograph lines.</p>
+  </footer>
+
+  <script src="/landing/assets/landing.js" type="module"></script>
+</body>
+</html>

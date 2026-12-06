@@ -19,18 +19,19 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 
 First run downloads SpeechT5 (~630 MB) and builds a speaker embedding from FSC read speech (needs network once).
 
-## Start the listening tester (one command)
+## Start the site (one command)
 
 ```bash
 PYTHONPATH=. .venv/bin/python scripts/listening_server.py
 ```
 
-The script prints two URLs:
+The script prints landing and listening URLs:
 
-- **On this laptop:** `http://127.0.0.1:8765/`
-- **Same Wi-Fi:** `http://<your-laptop-LAN-IP>:8765/` (phones/tablets on the event Wi-Fi open this; the laptop must stay running and allow incoming connections on port **8765**)
+- **Landing:** `http://127.0.0.1:8765/` (hero demo + honest limits)
+- **Listening test:** `http://127.0.0.1:8765/listen` (eight-line A/B/C test)
+- **Same Wi-Fi:** use your laptop LAN IP instead of `127.0.0.1` (port **8765**)
 
-Plain HTML in the browser talks to a local FastAPI server that loads SpeechT5 **once** and re-reads `data/lines.csv` + `config/voice.yaml` on every **Play** (no restart).
+Plain HTML talks to a local FastAPI server that loads SpeechT5 **once** and re-reads `data/lines.csv` + `config/voice.yaml` on every **Play** (no restart).
 
 Optional Gradio UI (same backend files): `PYTHONPATH=. .venv/bin/python scripts/test_harness.py`
 
@@ -48,7 +49,7 @@ On **hosted**, Diin uses **tuldik** from the CSV; on **local**, Diin uses **resp
 ## Tweak and listen (non-technical, ~30 seconds)
 
 1. **Setup once** (command above).
-2. **Open the URL** the start command prints (laptop or same Wi-Fi).
+2. **Open** `/listen` (or **Try Diin** from the landing page).
 3. **Loop:** pick a line → edit respellings (or tuldik for hosted) → **Play** → **Save respell A/B/C** or log a pick. After editing the spreadsheet on disk, click **Reload lines from disk**. Change `config/voice.yaml` (speaker, `tail_pad_ms`, …) and **Play** again — no server restart.
 
 Picks append to `data/listener_results.csv` with your name, exact respelling text, backend, and voice settings JSON.

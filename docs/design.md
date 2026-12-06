@@ -1,6 +1,6 @@
 # Design
 
-Listening tester UI tokens and copy: [web/listener/DESIGN.md](../web/listener/DESIGN.md).
+Landing UI tokens: [web/landing/DESIGN.md](../web/landing/DESIGN.md). Listening tester: [web/listener/DESIGN.md](../web/listener/DESIGN.md).
 
 ## Main page
 

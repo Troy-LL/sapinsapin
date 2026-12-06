@@ -1,0 +1,29 @@
+/* Shared tokens: landing Persuade + listener Operate bridge */
+:root {
+  --color-bg: #ffffff;
+  --color-bg-subtle: #f8fafc;
+  --color-surface: #ffffff;
+  --color-fg: #0f172a;
+  --color-muted-fg: #64748b;
+  --color-border: #e2e8f0;
+  --color-muted: #e9eef5;
+  --color-primary: #1e3a5f;
+  --color-on-primary: #ffffff;
+  --color-success: #15803d;
+  --color-error: #dc2626;
+  --color-ring: #1e3a5f;
+  --accent-stress: #c45c26;
+  --accent-mark-bg: #fef3c7;
+  --info-bg: #e8f4fc;
+  --info-border: #bae6fd;
+  --radius: 12px;
+  --radius-sm: 8px;
+  --radius-pill: 999px;
+  --font-body: "Atkinson Hyperlegible", system-ui, sans-serif;
+  --font-display: "Source Serif 4", Georgia, serif;
+  --shadow-card: 0 4px 24px rgb(15 23 42 / 0.08);
+  --header-h: 4.25rem;
+  --space-section: clamp(3rem, 6vw, 5rem);
+  --max-content: 72rem;
+  --transition: 180ms ease;
+}

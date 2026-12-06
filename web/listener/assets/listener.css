@@ -1,17 +1,8 @@
-:root {
+/* Tokens in /shared/tokens.css; listener overrides below */
+.listener-shell {
   --color-bg: #f8fafc;
-  --color-surface: #ffffff;
-  --color-fg: #0f172a;
-  --color-muted-fg: #475569;
-  --color-border: #cbd5e1;
-  --color-muted: #e9eef5;
-  --color-primary: #1e3a5f;
-  --color-on-primary: #ffffff;
-  --color-success: #15803d;
-  --color-error: #dc2626;
-  --color-ring: #1e3a5f;
   --radius: 8px;
-  --font: "Atkinson Hyperlegible", system-ui, sans-serif;
+  --font: var(--font-body);
   --transition: 180ms ease;
 }
 
@@ -21,14 +12,18 @@
   box-sizing: border-box;
 }
 
-body {
+body.listener-shell {
   font-family: var(--font);
   font-size: 1rem;
   line-height: 1.5;
   color: var(--color-fg);
   background: var(--color-bg);
   margin: 0;
-  padding: 1rem 1.25rem 2.5rem;
+  padding: 0 1.25rem 2.5rem;
+}
+
+.listener-shell .site-top + .site-header {
+  padding-top: 1.25rem;
 }
 
 main {

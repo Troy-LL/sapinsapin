@@ -6,11 +6,27 @@
   <title>Diin listening test</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/shared/tokens.css" />
+  <link rel="stylesheet" href="/shared/site-nav.css" />
   <link rel="stylesheet" href="/assets/listener.css" />
 </head>
-<body>
-  <header class="site-header">
+<body class="site-shell listener-shell">
+  <a class="skip-link" href="#listener-main">Skip to content</a>
+  <header class="site-top">
+    <div class="site-top__inner">
+      <a class="site-brand" href="/">
+        <span class="site-brand__name">Di<span class="stress-acute" style="color: var(--accent-stress)">í</span>n</span>
+        <span class="site-brand__tag">stress marks for Filipino voices</span>
+      </a>
+      <nav class="site-nav" aria-label="Site">
+        <a href="/">Home</a>
+        <a href="/listen" aria-current="page">Listening test</a>
+      </nav>
+      <a class="btn btn--primary" href="/listen">Try Diin</a>
+    </div>
+  </header>
+  <header class="site-header" id="listener-main">
     <h1>Diin listening test</h1>
     <p class="subtitle">Compare pronunciations for the same sentence.</p>
     <p class="honesty-banner" role="note">

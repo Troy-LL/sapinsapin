@@ -25,7 +25,10 @@ from diin.voice.xvector import load_speaker_for_settings
 from diin.voice.wav_io import encode_wav
 
 ROOT = Path(__file__).resolve().parents[1]
-WEB = ROOT / "web" / "listener"
+WEB_LISTENER = ROOT / "web" / "listener"
+WEB_LANDING = ROOT / "web" / "landing"
+WEB_SHARED = ROOT / "web" / "shared"
+SAMPLES_IMPROVED = ROOT / "samples" / "audio_quality" / "improved"
 LINES_CSV = ROOT / "data" / "lines.csv"
 RESULTS_CSV = ROOT / "data" / "listener_results.csv"
 CACHE = ROOT / "output" / ".cache"
@@ -49,8 +52,16 @@ async def lifespan(app: FastAPI):
     yield
 
 
-app = FastAPI(title="Diin listening tester", lifespan=lifespan)
-app.mount("/assets", StaticFiles(directory=WEB / "assets"), name="assets")
+app = FastAPI(title="Diin", lifespan=lifespan)
+app.mount("/assets", StaticFiles(directory=WEB_LISTENER / "assets"), name="assets")
+app.mount("/landing/assets", StaticFiles(directory=WEB_LANDING / "assets"), name="landing_assets")
+app.mount("/shared", StaticFiles(directory=WEB_SHARED), name="shared")
+if SAMPLES_IMPROVED.is_dir():
+    app.mount(
+        "/samples/audio_quality/improved",
+        StaticFiles(directory=SAMPLES_IMPROVED),
+        name="samples_improved",
+    )
 
 
 class SynthesizeBody(BaseModel):
@@ -79,8 +90,13 @@ class PickBody(BaseModel):
 
 
 @app.get("/")
-def index_page():
-    return FileResponse(WEB / "index.html")
+def landing_page():
+    return FileResponse(WEB_LANDING / "index.html")
+
+
+@app.get("/listen")
+def listener_page():
+    return FileResponse(WEB_LISTENER / "index.html")
 
 
 @app.get("/api/meta")
@@ -169,10 +185,12 @@ def main():
     parser.add_argument("--port", type=int, default=DEFAULT_PORT)
     args = parser.parse_args()
     lan = _lan_ip()
-    print("Diin listening tester")
-    print(f"  On this laptop:  http://127.0.0.1:{args.port}/")
+    print("Diin")
+    print(f"  Landing (this laptop):  http://127.0.0.1:{args.port}/")
+    print(f"  Listening test:         http://127.0.0.1:{args.port}/listen")
     if lan:
-        print(f"  Same Wi-Fi:      http://{lan}:{args.port}/")
+        print(f"  Same Wi-Fi landing:     http://{lan}:{args.port}/")
+        print(f"  Same Wi-Fi listen:      http://{lan}:{args.port}/listen")
     print(f"  Source files:    {LINES_CSV.name} + config/voice.yaml (re-read every Play)")
     uvicorn.run(app, host=args.host, port=args.port, log_level="info")
 
