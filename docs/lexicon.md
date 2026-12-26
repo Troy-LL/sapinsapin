@@ -130,4 +130,6 @@ Default output is `data/lexicon/diin.tsv` and `data/lexicon/homographs.tsv`. Ceb
 python3 scripts/build_lexicon.py --lang ceb
 ```
 
-That URL is `https://kaikki.org/dictionary/Cebuano/kaikki.org-dictionary-Cebuano.jsonl`. Point `--output` somewhere other than the Tagalog TSV so the two languages do not overwrite each other.
+That URL is `https://kaikki.org/dictionary/Cebuano/kaikki.org-dictionary-Cebuano.jsonl`. Cebuano defaults to `data/lexicon/diin-ceb.tsv` and `data/lexicon/homographs-ceb.tsv`.
+
+Rebuilding preserves `native:` and `elder:` entries in the existing lexicon. These replace Wiktionary rows for the same word and stressed spelling in both outputs.

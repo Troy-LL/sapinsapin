@@ -9,6 +9,10 @@ current rights statement is CC BY-SA 4.0. Text from before 7 June 2023
 is CC BY-SA 3.0, and this extract mixes both. Wiktionary also offers the
 text under the GFDL; this file follows CC BY-SA.
 
+Diin filtered and normalized the entries, grouped glosses, and generated
+stress and homograph data. The adapted files diin.tsv and homographs.tsv
+are released under CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/).
+
 Share-alike: if you redistribute this TSV or a lexicon built from it,
 credit the Wiktionary contributors and Wiktextract, say that you changed
 the data, and keep the same CC BY-SA terms.
