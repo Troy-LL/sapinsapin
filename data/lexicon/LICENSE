@@ -1,0 +1,19 @@
+Tagalog stress lexicon derived from English Wiktionary.
+
+The dictionary text is by the Wiktionary contributors and was extracted
+by Wiktextract (Tatu Ylonen, "Wiktextract: Wiktionary as Machine-Readable
+Structured Data," LREC 2022) and published at kaikki.org.
+
+License: Creative Commons Attribution-ShareAlike. English Wiktionary's
+current rights statement is CC BY-SA 4.0. Text from before 7 June 2023
+is CC BY-SA 3.0, and this extract mixes both. Wiktionary also offers the
+text under the GFDL; this file follows CC BY-SA.
+
+Share-alike: if you redistribute this TSV or a lexicon built from it,
+credit the Wiktionary contributors and Wiktextract, say that you changed
+the data, and keep the same CC BY-SA terms.
+
+Source: https://kaikki.org/dictionary/Tagalog/kaikki.org-dictionary-Tagalog.jsonl
+Wiktionary: https://en.wiktionary.org/
+License: https://creativecommons.org/licenses/by-sa/4.0/
+Earlier text: https://creativecommons.org/licenses/by-sa/3.0/

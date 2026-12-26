@@ -10,7 +10,7 @@ Diin: stress marks (tuldik) on Filipino text before an existing SapinSapin voice
 - Kill tests and floors → `docs/eval.md`
 - Verified facts: voices, tokenizers, TDR, BetterGov → `docs/research.md`
 - Roles, contracts, USB downloads, timeline, merge rules → `docs/team-plan.md`
-- Datasets, lexicons, model licenses and sizes → `docs/data.md`
+- Datasets, lexicons, model licenses and sizes → `docs/data.md`, `docs/lexicon.md`
 - Stress picker, voice respelling, dictionary format, after-event training → `docs/training.md`
 - `data/lines.csv`, `scripts/generate_clips.py`, `scripts/test_harness.py`, `diin/voice/` → local SpeechT5 pipeline
 - Same-voice honesty → `docs/decisions/001-same-voice-honesty.md`
