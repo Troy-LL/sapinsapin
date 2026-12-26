@@ -17,6 +17,7 @@ import argparse
 import csv
 import json
 import sys
+import tempfile
 import urllib.request
 from collections import defaultdict
 from pathlib import Path
@@ -25,9 +26,9 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from diin.lexicon import COLUMNS  # noqa: E402
+from diin.lexicon import COLUMNS, is_living  # noqa: E402
 from diin.lexicon.kaikki import rows_for_entry, scout_counts  # noqa: E402
-from diin.lexicon.orthography import class_rank  # noqa: E402
+from diin.lexicon.orthography import class_rank, nfc  # noqa: E402
 
 TAGALOG_URL = "https://kaikki.org/dictionary/Tagalog/kaikki.org-dictionary-Tagalog.jsonl"
 CEBUANO_URL = "https://kaikki.org/dictionary/Cebuano/kaikki.org-dictionary-Cebuano.jsonl"
@@ -72,6 +73,26 @@ def resolve_input(path: Path | None, lang: str, url: str | None) -> Path:
 
 def _clean_field(value: str) -> str:
     return " ".join(str(value).split())
+
+
+def reviewed_rows(path: Path) -> list[dict]:
+    """Read edits before rebuilding. Never discard an unrecognized row."""
+    if not path.exists():
+        return []
+    reviews = []
+    with path.open(newline="", encoding="utf-8") as handle:
+        reader = csv.DictReader(handle, delimiter="\t", strict=True)
+        if reader.fieldnames != list(COLUMNS):
+            raise ValueError(f"{path}: unexpected lexicon header")
+        for row in reader:
+            if None in row or None in row.values() or not row["word"].strip() or not row["marked"].strip():
+                raise ValueError(f"{path}:{reader.line_num}: malformed lexicon row")
+            if is_living(row["source"]):
+                row["marked"] = nfc(row["marked"])
+                reviews.append(row)
+            elif row["source"] != "wiktionary":
+                raise ValueError(f"{path}:{reader.line_num}: unknown source")
+    return reviews
 
 
 def dedupe(rows: list[dict]) -> list[dict]:
@@ -128,7 +149,10 @@ def write_tsv(path: Path, rows: list[dict]) -> None:
         )
         writer.writeheader()
         for row in rows:
-            writer.writerow({column: _clean_field(row.get(column, "")) for column in COLUMNS})
+            if is_living(row["source"]):
+                writer.writerow(row)
+            else:
+                writer.writerow({column: _clean_field(row.get(column, "")) for column in COLUMNS})
 
 
 def write_homographs(path: Path, rows: list[dict]) -> int:
@@ -155,6 +179,8 @@ def write_homographs(path: Path, rows: list[dict]) -> int:
 
 
 def build(input_path: Path, output: Path, homographs: Path, lang: str) -> dict:
+    if output.resolve() == homographs.resolve():
+        raise ValueError("Lexicon and homographs must use separate output paths")
     rows: list[dict] = []
     distinct_words: set[str] = set()
     accented_forms: set[str] = set()
@@ -189,8 +215,15 @@ def build(input_path: Path, output: Path, homographs: Path, lang: str) -> dict:
             if entries % 10000 == 0:
                 print(f"  read {entries} entries", file=sys.stderr)
 
-    kept = dedupe(rows)
-    write_tsv(output, kept)
+    reviews = reviewed_rows(output)
+    overrides = {(row["word"], row["marked"]) for row in reviews}
+    kept = [row for row in dedupe(rows) if (row["word"], row["marked"]) not in overrides]
+    kept.extend(reviews)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=output.parent) as folder:
+        staged = Path(folder) / output.name
+        write_tsv(staged, kept)
+        staged.replace(output)
     homograph_count = write_homographs(homographs, kept)
     bare_forms = {row["word"] for row in kept}
     accented_rows = sum(1 for row in kept if row["marked"] != row["word"])
@@ -214,11 +247,15 @@ def build(input_path: Path, output: Path, homographs: Path, lang: str) -> dict:
 def main() -> None:
     parser = argparse.ArgumentParser(description="Build data/lexicon/diin.tsv from Kaikki JSONL.")
     parser.add_argument("--input", type=Path, help="Local kaikki JSONL. Downloads the Tagalog dump when omitted.")
-    parser.add_argument("--output", type=Path, default=ROOT / "data" / "lexicon" / "diin.tsv")
-    parser.add_argument("--homographs", type=Path, default=ROOT / "data" / "lexicon" / "homographs.tsv")
-    parser.add_argument("--lang", default="tl", help="Wiktextract lang_code to keep (tl or ceb).")
+    parser.add_argument("--output", type=Path)
+    parser.add_argument("--homographs", type=Path)
+    parser.add_argument("--lang", default="tl", choices=("tl", "ceb"), help="Wiktextract lang_code to keep (tl or ceb).")
     parser.add_argument("--url", help="Override the download URL used when --input is omitted.")
     args = parser.parse_args()
+    folder = ROOT / "data" / "lexicon"
+    suffix = "-ceb" if args.lang == "ceb" else ""
+    args.output = args.output or folder / f"diin{suffix}.tsv"
+    args.homographs = args.homographs or folder / f"homographs{suffix}.tsv"
     source = resolve_input(args.input, args.lang, args.url)
     stats = build(source, args.output, args.homographs, args.lang)
     print(f"input: {source}")

@@ -1,0 +1,33 @@
+{
+  "stress": [
+    {"id": "bukas_open", "text": "Bukas ang botika kahit Linggo.", "target": "Bukas", "meaning": "open for business", "tuldik": "Bukás", "hyphen_caps": "bu-KAS", "caps_only": "buKAS"},
+    {"id": "bukas_tomorrow", "text": "Bukas na tayo pumunta, gabi na kasi.", "target": "Bukas", "meaning": "tomorrow", "tuldik": "Búkas", "hyphen_caps": "BU-kas", "caps_only": "BUkas"},
+    {"id": "puno_tree", "text": "May pugad sa puno ng mangga.", "target": "puno", "meaning": "tree", "tuldik": "púno", "hyphen_caps": "PU-no", "caps_only": "PUno"},
+    {"id": "puno_full", "text": "Puno na ang baso, huwag mo nang dagdagan.", "target": "Puno", "meaning": "full to capacity", "tuldik": "Punô", "hyphen_caps": "pu-NO", "caps_only": "puNO"},
+    {"id": "aso_dog", "text": "Tahol nang tahol ang aso sa labas.", "target": "aso", "meaning": "dog", "tuldik": "áso", "hyphen_caps": "A-so", "caps_only": "Aso"}
+  ],
+  "reading": [
+    {"id": "r01", "text": "Malambot na ba ang gabi sa sinigang?", "target": "gabi", "meaning": "taro", "tuldik": "gábi"},
+    {"id": "r02", "text": "Kada gabi ko siya tinatawagan.", "target": "gabi", "meaning": "night", "tuldik": "gabí"},
+    {"id": "r03", "text": "May pito sa leeg ang referee.", "target": "pito", "meaning": "whistle", "tuldik": "píto"},
+    {"id": "r04", "text": "Anim dati, pito na ang upuan ngayon.", "target": "pito", "meaning": "seven", "tuldik": "pitó"},
+    {"id": "r05", "text": "Ang lakas ng ulan, basa ang medyas ko.", "target": "basa", "meaning": "wet", "tuldik": "basâ"},
+    {"id": "r06", "text": "Tama ba ang basa ko sa pangalan mo?", "target": "basa", "meaning": "reading of the name", "tuldik": "bása"},
+    {"id": "r07", "text": "Mahaba ang buhay ng pagong.", "target": "buhay", "meaning": "life", "tuldik": "búhay"},
+    {"id": "r08", "text": "Akala ko patay na ang halaman, buhay pa pala.", "target": "buhay", "meaning": "alive", "tuldik": "buháy"},
+    {"id": "r09", "text": "May baka sa bukid na nanginginain.", "target": "baka", "meaning": "cow", "tuldik": "báka"},
+    {"id": "r10", "text": "Dalhin mo ang payong, baka abutin ka ng ulan.", "target": "baka", "meaning": "perhaps", "tuldik": "baká"}
+  ],
+  "tone": [
+    {"id": "t01", "text": "Uy, kumain ka na ba? May tinapay pa dito."},
+    {"id": "t02", "text": "Sige, kita tayo sa kanto pagkatapos ng klase."},
+    {"id": "t03", "text": "Wait lang, hanapin ko muna yung susi."},
+    {"id": "t04", "text": "Salamat sa paghatid, ingat ka pauwi!"},
+    {"id": "t05", "text": "Grabe yung traffic kanina, no?"},
+    {"id": "t06", "text": "Okay lang, may next trip pa naman."},
+    {"id": "t07", "text": "Kape tayo? Libre ko ngayon."},
+    {"id": "t08", "text": "Naku, naiwan ko na naman yung charger."},
+    {"id": "t09", "text": "Ang sarap nito! Puwede po bang makahingi ng resipe?"},
+    {"id": "t10", "text": "Text mo lang ako pag nandiyan ka na."}
+  ]
+}

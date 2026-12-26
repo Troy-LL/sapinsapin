@@ -5,6 +5,7 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from diin.lexicon import (
     COLUMNS,
@@ -234,6 +235,76 @@ class BuildRowTests(unittest.TestCase):
         ceb = {"word": "pito", "lang_code": "ceb", "pos": "num", "senses": [{"glosses": ["seven"]}]}
         self.assertEqual(rows_for_entry(phrase), [])
         self.assertEqual(rows_for_entry(ceb), [])
+
+    def test_rebuild_preserves_reviews_and_refreshes_homographs(self):
+        builder = _builder()
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp) / "dump.jsonl"
+            output = Path(tmp) / "diin.tsv"
+            homographs = Path(tmp) / "homographs.tsv"
+            entry = {"word": "bata", "lang_code": "tl", "pos": "noun",
+                     "senses": [{"glosses": ["old definition"]}]}
+            source.write_text(json.dumps(entry), encoding="utf-8")
+            reviewed = FIXTURE.read_text(encoding="utf-8").replace(
+                "wiktionary\t\tnoun\t/ˈbata/", "native:a\ta.wav\tnoun\t/ˈbata/"
+            ).replace("child\ttl\twiktionary", "child\ttl\telder:b")
+            output.write_text(reviewed, encoding="utf-8")
+            for _ in range(2):
+                stats = builder.build(source, output, homographs, "tl")
+                self.assertEqual(stats["lexicon_rows"], 2)
+                forms = Lexicon.load(output).lookup("bata")
+                self.assertEqual([(c.source, c.audio) for c in forms],
+                                 [("native:a", "a.wav"), ("elder:b", "")])
+                index = homographs.read_text(encoding="utf-8")
+                self.assertIn("bata\t2\t", index)
+                self.assertIn("house gown", index)
+                self.assertIn("child", index)
+                self.assertNotIn("old definition", index)
+
+    def test_rebuild_refuses_malformed_lexicon_before_replacing_files(self):
+        builder = _builder()
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp) / "dump.jsonl"
+            output = Path(tmp) / "diin.tsv"
+            homographs = Path(tmp) / "homographs.tsv"
+            source.write_text("", encoding="utf-8")
+            homographs.write_text("previous", encoding="utf-8")
+            for damaged in ["word\tmarked\n", FIXTURE.read_text(encoding="utf-8") + "bata\tbatà\n"]:
+                output.write_text(damaged, encoding="utf-8")
+                with self.assertRaises(ValueError):
+                    builder.build(source, output, homographs, "tl")
+                self.assertEqual(output.read_text(encoding="utf-8"), damaged)
+                self.assertEqual(homographs.read_text(encoding="utf-8"), "previous")
+
+    def test_cebuano_cli_leaves_both_tagalog_files_untouched(self):
+        builder = _builder()
+        with tempfile.TemporaryDirectory() as tmp:
+            builder.ROOT = Path(tmp)
+            folder = builder.ROOT / "data" / "lexicon"
+            folder.mkdir(parents=True)
+            dump = builder.ROOT / "ceb.jsonl"
+            dump.write_text(json.dumps({"word": "pito", "lang_code": "ceb", "pos": "num"}),
+                            encoding="utf-8")
+            builder.DEFAULT_CACHE["ceb"] = dump
+            for name in ("diin.tsv", "homographs.tsv"):
+                (folder / name).write_bytes(FIXTURE.read_bytes())
+            with patch("sys.argv", ["build_lexicon.py", "--lang", "ceb"]):
+                builder.main()
+            for name in ("diin.tsv", "homographs.tsv"):
+                self.assertEqual((folder / name).read_bytes(), FIXTURE.read_bytes())
+            self.assertEqual(Lexicon.load(folder / "diin-ceb.tsv").lookup("pito")[0].lang, "ceb")
+            self.assertTrue((folder / "homographs-ceb.tsv").exists())
+
+    def test_rebuild_refuses_identical_output_paths(self):
+        builder = _builder()
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp) / "dump.jsonl"
+            source.write_text("", encoding="utf-8")
+            output = Path(tmp) / "diin.tsv"
+            output.write_bytes(FIXTURE.read_bytes())
+            with self.assertRaises(ValueError):
+                builder.build(source, output, output, "tl")
+            self.assertEqual(output.read_bytes(), FIXTURE.read_bytes())
 
     def test_build_writes_tsv(self):
         builder = _builder()
