@@ -1,15 +1,16 @@
-from diin.voice.config import load_voice_settings, settings_snapshot
-from diin.voice.hosted import HostedTtsError, api_key_configured
-from diin.voice.render import render_clip
-from diin.voice.synth import SAMPLE_RATE, synthesize, wav_stats
+"""Legacy exports remain available without loading SpeechT5 for hosted clients."""
 
-__all__ = [
-    "SAMPLE_RATE",
-    "HostedTtsError",
-    "api_key_configured",
-    "load_voice_settings",
-    "render_clip",
-    "settings_snapshot",
-    "synthesize",
-    "wav_stats",
-]
+from importlib import import_module
+
+_EXPORTS = {
+    "SAMPLE_RATE": "synth", "synthesize": "synth", "wav_stats": "synth",
+    "HostedTtsError": "hosted", "api_key_configured": "hosted",
+    "load_voice_settings": "config", "settings_snapshot": "config", "render_clip": "render",
+}
+__all__ = list(_EXPORTS)
+
+
+def __getattr__(name):
+    if name not in _EXPORTS:
+        raise AttributeError(name)
+    return getattr(import_module(f".{_EXPORTS[name]}", __name__), name)
